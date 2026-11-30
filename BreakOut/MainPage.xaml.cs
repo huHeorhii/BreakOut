@@ -5,6 +5,7 @@ namespace BreakOut;
 public partial class MainPage : ContentPage
 {
     private const int TickIntervalMs = 16;
+    // Keep an eye on the maximum delta-time, as current speed is close to enabling tunneling
     private const float MaxDtS = 0.1f;
     private IDispatcherTimer _timer = null!;
     private readonly GameEngine _engine = new();

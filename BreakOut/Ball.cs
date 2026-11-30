@@ -6,8 +6,8 @@ public class Ball
     private float _posX;
     private float _posY;
     
-    public const float DefaultXVel = 100;
-    public const float DefaultYVel = -100;
+    public const float DefaultXVel = 200;
+    public const float DefaultYVel = -200;
     
     public const float DefaultRadius = 20;
     
@@ -34,6 +34,8 @@ public class Ball
     public float VelY { get; set; } = DefaultYVel;
 
     public float Radius { get; set; } = DefaultRadius;
+
+    public float Speed => MathF.Sqrt(VelX * VelX + VelY * VelY);
     
     public void Move(float dt)
     {

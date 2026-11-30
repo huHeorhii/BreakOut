@@ -5,6 +5,14 @@ public class GameEngine
     public const float GameWidth = 450;
     public const float GameHeight = 800;
     
+    // Paddle bounce ratios
+    // MaxBounceRatio  = limits the bounce ratio, so that the ball does not bounce off
+    //                   horizontally fully if coming in at an angle
+    // PaddleInfluence = limits how much the paddle itself influences the x velocity of the
+    //                   ball on bounce
+    public const float MaxBounceRatio = 0.6f;
+    public const float PaddleInfluence = 0.4f;
+
     public List<Ball> Balls { get; } = new();
     public Paddle Paddle { get; } = new(GameWidth / 2, GameHeight - 100);
 
@@ -19,6 +27,7 @@ public class GameEngine
         {
             ball.Move(dt);
             WallBounce(ball);
+            PaddleBounce(ball);
         }
     }
 
@@ -36,7 +45,7 @@ public class GameEngine
             ball.VelX = -Math.Abs(ball.VelX);
             ball.PosX = GameWidth - ball.Radius;
         }
-        
+
         // Ceiling collision
         if (ball.PosY - ball.Radius <= 0)
         {
@@ -50,19 +59,40 @@ public class GameEngine
             ball.PosY = GameHeight - ball.Radius;
         }
     }
-    
+
+    private void PaddleBounce(Ball ball)
+    {
+        if (ball.VelY > 0 &&
+            CollisionHelper.CircleIntersectsRect(ball, Paddle.Bounds) &&
+            ball.PosY < Paddle.PosY)
+        {
+            var currentSpeed = ball.Speed;
+            var offset = Math.Clamp((ball.PosX - Paddle.PosX) / (Paddle.Width / 2), -1, 1);
+
+            var targetVX = offset * MaxBounceRatio * currentSpeed;
+            ball.VelX = Math.Clamp(
+                    ball.VelX * (1 - PaddleInfluence) + targetVX * PaddleInfluence,
+                    -MaxBounceRatio * currentSpeed,
+                    MaxBounceRatio * currentSpeed
+                );
+
+            ball.VelY = -MathF.Sqrt(currentSpeed * currentSpeed - ball.VelX * ball.VelX);
+            ball.PosY = Paddle.Bounds.Top - ball.Radius;
+        }
+    }
+
     public void SpawnBalls(int n)
     {
         for (int i = 0; i < n; i++)
         {
             Ball ball = new(
-                Random.Shared.NextSingle() * GameWidth, 
+                Random.Shared.NextSingle() * GameWidth,
                 Random.Shared.NextSingle() * GameHeight
-                );
+            );
 
             float dirX = Random.Shared.Next(-5, 5) >= 0 ? 1 : -1;
             float dirY = Random.Shared.Next(-5, 5) >= 0 ? 1 : -1;
-            
+
             ball.VelX = (Random.Shared.NextSingle() + 1) * 100 * dirX;
             ball.VelY = (Random.Shared.NextSingle() + 1) * 100 * dirY;
             Balls.Add(ball);
@@ -72,7 +102,7 @@ public class GameEngine
     public void MovePaddleTo(float x)
     {
         x = Math.Clamp(x, Paddle.Width / 2, GameWidth - Paddle.Width / 2);
-        
+
         Paddle.PosX = x;
     }
 }
