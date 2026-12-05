@@ -17,6 +17,7 @@ public class GameDrawable : IDrawable
         if (dirtyRect.Height <= 0 || dirtyRect.Width <= 0) return;
         
         var balls = _engine.Balls;
+        var bricks = _engine.Bricks;
         _scale = Math.Min(dirtyRect.Height/GameEngine.GameHeight, dirtyRect.Width/GameEngine.GameWidth);
 
         _tX = (dirtyRect.Width - _scale * GameEngine.GameWidth) / 2;
@@ -24,6 +25,10 @@ public class GameDrawable : IDrawable
         
         canvas.FillColor = Colors.DarkSlateGray;
         canvas.FillRectangle(0, 0, dirtyRect.Width, dirtyRect.Height);
+        
+        canvas.FontColor = Colors.FloralWhite;
+        canvas.FontSize = 20;
+        canvas.DrawString("Score: " + _engine.Score, 0, 10, dirtyRect.Width, 20, HorizontalAlignment.Left, VerticalAlignment.Top);
         
         canvas.SaveState();
         
@@ -47,6 +52,36 @@ public class GameDrawable : IDrawable
         canvas.FillColor = Colors.Pink;
         canvas.FillRectangle(_engine.Paddle.Bounds);
         canvas.DrawRectangle(_engine.Paddle.Bounds);
+        
+        for (var i = 0; i < bricks.Count; i++)
+        {
+            if (bricks[i].IsBroken) continue;
+
+            switch (i / GameEngine.Columns)
+            {
+                case 0:
+                    canvas.FillColor = Colors.DarkBlue;
+                    break;
+                case 1: 
+                    canvas.FillColor = Colors.DarkGreen;
+                    break;
+                case 2:
+                    canvas.FillColor = Colors.Orange;
+                    break;
+                case 3:
+                    canvas.FillColor = Colors.Yellow;
+                    break;
+                case 4:
+                    canvas.FillColor = Colors.Red;
+                    break;
+                default:
+                    canvas.FillColor = Colors.White;
+                    break;
+            }
+            
+            canvas.FillRectangle(bricks[i].Bounds);
+            canvas.DrawRectangle(bricks[i].Bounds);
+        }
         
         canvas.RestoreState();
     }
