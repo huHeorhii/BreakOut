@@ -26,21 +26,17 @@ public class GameDrawable : IDrawable
         canvas.FillColor = Colors.DarkSlateGray;
         canvas.FillRectangle(0, 0, dirtyRect.Width, dirtyRect.Height);
         
-        canvas.FontColor = Colors.FloralWhite;
-        canvas.FontSize = 20;
-        canvas.DrawString("Score: " + _engine.Score, 0, 10, dirtyRect.Width, 20, HorizontalAlignment.Left, VerticalAlignment.Top);
-        
         canvas.SaveState();
         
         canvas.StrokeSize = 3;
         canvas.StrokeColor = Colors.Black;
         
+        canvas.ClipRectangle(_tX, _tY, GameEngine.GameWidth * _scale, GameEngine.GameHeight *  _scale);
+        canvas.FillColor = Colors.DeepSkyBlue;
+        canvas.FillRectangle(_tX, _tY, GameEngine.GameWidth * _scale, GameEngine.GameHeight * _scale);
+        
         canvas.Translate(_tX, _tY);
         canvas.Scale(_scale, _scale);
-        
-        canvas.ClipRectangle(0, 0, GameEngine.GameWidth, GameEngine.GameHeight);
-        canvas.FillColor = Colors.DeepSkyBlue;
-        canvas.FillRectangle(0, 0, GameEngine.GameWidth, GameEngine.GameHeight);
         
         canvas.FillColor = Colors.Red;
         foreach (var ball in balls)
@@ -84,6 +80,10 @@ public class GameDrawable : IDrawable
         }
         
         canvas.RestoreState();
+        
+        canvas.FontColor = Colors.FloralWhite;
+        canvas.FontSize = 20;
+        canvas.DrawString("Score: " + _engine.Score, 0, 10, dirtyRect.Width, 20, HorizontalAlignment.Left, VerticalAlignment.Top);
     }
 
     public bool TryScreenToGame(PointF screenP, out PointF gameP)
