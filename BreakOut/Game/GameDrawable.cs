@@ -1,4 +1,6 @@
-namespace BreakOut;
+namespace BreakOut.Game;
+
+using BreakOut.Models;
 
 public class GameDrawable : IDrawable
 {

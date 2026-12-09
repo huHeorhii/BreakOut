@@ -1,4 +1,4 @@
-namespace BreakOut;
+namespace BreakOut.Models;
 
 public class Brick
 {

@@ -1,5 +1,8 @@
 ﻿using System.Diagnostics;
 
+using BreakOut.Game;
+using BreakOut.Models;
+
 namespace BreakOut;
 
 public partial class MainPage : ContentPage
