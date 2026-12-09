@@ -8,6 +8,11 @@
     <Grid ColumnDefinitions="*"
           RowDefinitions="*">
         <GraphicsView x:Name="GameView"></GraphicsView>
+        <Button x:Name="PauseButton"
+                WidthRequest="100"
+                HeightRequest="100"
+                HorizontalOptions="End"
+                VerticalOptions="End"></Button>
     </Grid>
 
 </ContentPage>

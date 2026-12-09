@@ -108,7 +108,14 @@ public class GameDrawable : IDrawable
                 canvas.FontSize = 20;
                 canvas.DrawString("Tap to restart!", msgBox.X, msgBox.Y + 30, msgBox.Width, msgBox.Height,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
-
+                
+                break;
+            
+            case GameState.Paused:
+                canvas.FillColor = Colors.DarkSlateGrey.WithAlpha(0.5f);
+                canvas.FillRectangle(msgBox);
+                canvas.DrawString("you paused? :/", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
+                    HorizontalAlignment.Center, VerticalAlignment.Center);
                 break;
         }
 

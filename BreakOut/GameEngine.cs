@@ -28,18 +28,25 @@ public class GameEngine
     public Paddle Paddle { get; } = new(GameWidth / 2, GameHeight - 100);
     private bool _tapArmed;
 
+    private GameState _prevState;
+
     public List<Brick> Bricks { get; } = new();
     public int Lives { get; private set; }
     public int Score { get; private set; }
+
     public GameState State
     {
-        get => field;
+        get;
         private set
         {
+            if (field != value)
+            {
+                _prevState = field;
+            }
+
             field = value;
             _tapArmed = false;
         }
-        
     }
 
     public GameEngine()
@@ -185,9 +192,15 @@ public class GameEngine
 
     public void MovePaddleTo(float x)
     {
-        x = Math.Clamp(x, Paddle.Width / 2, GameWidth - Paddle.Width / 2);
+        switch (State)
+        {
+            case GameState.Playing:
+            case GameState.Serving:
+                x = Math.Clamp(x, Paddle.Width / 2, GameWidth - Paddle.Width / 2);
 
-        Paddle.PosX = x;
+                Paddle.PosX = x;
+                break;
+        }
     }
 
     public void CreateBricks()
@@ -245,5 +258,30 @@ public class GameEngine
     public void PressStarted()
     {
         _tapArmed = true;
+    }
+
+    public void TogglePause()
+    {
+        switch (State)
+        {
+            case GameState.Paused:
+                State = _prevState;
+                break;
+            
+            default:
+                ForcePause();
+                break;
+        }
+    }
+
+    public void ForcePause()
+    {
+        switch (State)
+        {
+            case GameState.Playing:
+            case GameState.Serving:
+                State = GameState.Paused;
+                break;
+        }
     }
 }

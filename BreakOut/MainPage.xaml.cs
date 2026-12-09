@@ -20,11 +20,16 @@ public partial class MainPage : ContentPage
         _drawable = new GameDrawable(_engine);
         GameView.Drawable = _drawable;
         InitialiseGameView();
+
+        InitialisePauseButton();
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        Window?.Stopped += StopTick;
+        Window?.Deactivated += OnWindowDeactivated;
+        Window?.Resumed += ResumeTick;
         _stopwatch.Restart();
         _timer.Start();
     }
@@ -32,6 +37,9 @@ public partial class MainPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        Window?.Stopped -= StopTick;
+        Window?.Deactivated -= OnWindowDeactivated;
+        Window?.Resumed -= ResumeTick;
         _timer.Stop();
         _stopwatch.Stop();
     }
@@ -53,6 +61,50 @@ public partial class MainPage : ContentPage
         _engine.PressStarted();
     }
 
+    private void OnPausePressed(object? sender, EventArgs e)
+    {
+        _engine.TogglePause();
+    }
+
+    private void UpdatePauseButton()
+    {
+        switch (_engine.State)
+        {
+            case GameState.Paused:
+                PauseButton.IsVisible = true;
+                PauseButton.Text = "Resume";
+                break;
+
+            case GameState.Playing:
+            case GameState.Serving:
+                PauseButton.IsVisible = true;
+                PauseButton.Text = "Pause";
+                break;
+
+            default:
+                PauseButton.IsVisible = false;
+                PauseButton.Text = "Pause";
+                break;
+        }
+    }
+
+    private void OnWindowDeactivated(object? sender, EventArgs e)
+    {
+        _engine.ForcePause();
+    }
+
+    private void StopTick(object? sender, EventArgs e)
+    {
+        _timer.Stop();
+        _stopwatch.Stop();
+    }
+
+    private void ResumeTick(object? sender, EventArgs e)
+    {
+        _stopwatch.Restart();
+        _timer.Start();
+    }
+
     private void InitialiseGameView()
     {
         GameView.StartInteraction += OnPointerMove;
@@ -60,6 +112,11 @@ public partial class MainPage : ContentPage
         GameView.DragInteraction += OnPointerMove;
         GameView.MoveHoverInteraction += OnPointerMove;
         GameView.EndInteraction += OnPointerTap;
+    }
+
+    private void InitialisePauseButton()
+    {
+        PauseButton.Clicked += OnPausePressed;
     }
 
     private void InitialiseTimer()
@@ -78,5 +135,6 @@ public partial class MainPage : ContentPage
         _engine.Update(dt);
 
         GameView.Invalidate();
+        UpdatePauseButton();
     }
 }

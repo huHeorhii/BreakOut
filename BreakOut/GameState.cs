@@ -5,5 +5,6 @@ public enum GameState
     Serving,
     Playing,
     GameOver,
-    Win
+    Win,
+    Paused
 }
