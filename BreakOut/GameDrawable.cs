@@ -6,7 +6,7 @@ public class GameDrawable : IDrawable
     private float _tX;
     private float _tY;
     private float _scale;
-    
+
     public GameDrawable(GameEngine engine)
     {
         _engine = engine;
@@ -15,40 +15,43 @@ public class GameDrawable : IDrawable
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
         if (dirtyRect.Height <= 0 || dirtyRect.Width <= 0) return;
-        
+
         var balls = _engine.Balls;
         var bricks = _engine.Bricks;
-        _scale = Math.Min(dirtyRect.Height/GameEngine.GameHeight, dirtyRect.Width/GameEngine.GameWidth);
+        _scale = Math.Min(dirtyRect.Height / GameEngine.GameHeight, dirtyRect.Width / GameEngine.GameWidth);
 
         _tX = (dirtyRect.Width - _scale * GameEngine.GameWidth) / 2;
         _tY = (dirtyRect.Height - _scale * GameEngine.GameHeight) / 2;
-        
+
+        canvas.FontColor = Colors.FloralWhite;
+        canvas.FontSize = 20;
+
         canvas.FillColor = Colors.DarkSlateGray;
         canvas.FillRectangle(0, 0, dirtyRect.Width, dirtyRect.Height);
-        
+
         canvas.SaveState();
-        
+
         canvas.StrokeSize = 3;
         canvas.StrokeColor = Colors.Black;
-        
-        canvas.ClipRectangle(_tX, _tY, GameEngine.GameWidth * _scale, GameEngine.GameHeight *  _scale);
+
+        canvas.ClipRectangle(_tX, _tY, GameEngine.GameWidth * _scale, GameEngine.GameHeight * _scale);
         canvas.FillColor = Colors.DeepSkyBlue;
         canvas.FillRectangle(_tX, _tY, GameEngine.GameWidth * _scale, GameEngine.GameHeight * _scale);
-        
+
         canvas.Translate(_tX, _tY);
         canvas.Scale(_scale, _scale);
-        
+
         canvas.FillColor = Colors.Red;
         foreach (var ball in balls)
         {
             canvas.FillCircle(ball.PosX, ball.PosY, ball.Radius);
             canvas.DrawCircle(ball.PosX, ball.PosY, ball.Radius);
         }
-        
+
         canvas.FillColor = Colors.Pink;
         canvas.FillRectangle(_engine.Paddle.Bounds);
         canvas.DrawRectangle(_engine.Paddle.Bounds);
-        
+
         for (var i = 0; i < bricks.Count; i++)
         {
             if (bricks[i].IsBroken) continue;
@@ -58,7 +61,7 @@ public class GameDrawable : IDrawable
                 case 0:
                     canvas.FillColor = Colors.DarkBlue;
                     break;
-                case 1: 
+                case 1:
                     canvas.FillColor = Colors.DarkGreen;
                     break;
                 case 2:
@@ -74,16 +77,50 @@ public class GameDrawable : IDrawable
                     canvas.FillColor = Colors.White;
                     break;
             }
-            
+
             canvas.FillRectangle(bricks[i].Bounds);
             canvas.DrawRectangle(bricks[i].Bounds);
         }
-        
-        canvas.RestoreState();
-        
+
+        var msgBox = new RectF(0, GameEngine.GameHeight / 3, GameEngine.GameWidth,
+            GameEngine.GameHeight / 3);
+        canvas.FontSize = 30;
         canvas.FontColor = Colors.FloralWhite;
+
+        switch (_engine.State)
+        {
+            case GameState.GameOver:
+                canvas.FillColor = Colors.Crimson;
+                canvas.FillRectangle(msgBox);
+                canvas.DrawString("you lost! :(", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
+                    HorizontalAlignment.Center, VerticalAlignment.Center);
+                canvas.FontSize = 20;
+                canvas.DrawString("Tap to restart!", msgBox.X, msgBox.Y + 30, msgBox.Width, msgBox.Height,
+                    HorizontalAlignment.Center, VerticalAlignment.Center);
+
+                break;
+
+            case GameState.Win:
+                canvas.FillColor = Colors.SeaGreen;
+                canvas.FillRectangle(msgBox);
+                canvas.DrawString("you won! :D", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
+                    HorizontalAlignment.Center, VerticalAlignment.Center);
+                canvas.FontSize = 20;
+                canvas.DrawString("Tap to restart!", msgBox.X, msgBox.Y + 30, msgBox.Width, msgBox.Height,
+                    HorizontalAlignment.Center, VerticalAlignment.Center);
+
+                break;
+        }
+
+
+        canvas.RestoreState();
+
         canvas.FontSize = 20;
-        canvas.DrawString("Score: " + _engine.Score, 0, 10, dirtyRect.Width, 20, HorizontalAlignment.Left, VerticalAlignment.Top);
+        canvas.FontColor = Colors.FloralWhite;
+        canvas.DrawString("Score: " + _engine.Score, 0, 0, dirtyRect.Width, 25, HorizontalAlignment.Left,
+            VerticalAlignment.Top);
+        canvas.DrawString("Lives: " + _engine.Lives, 0, 20, dirtyRect.Width, 25, HorizontalAlignment.Left,
+            VerticalAlignment.Top);
     }
 
     public bool TryScreenToGame(PointF screenP, out PointF gameP)
@@ -96,9 +133,9 @@ public class GameDrawable : IDrawable
 
         var gX = (screenP.X - _tX) / _scale;
         var gY = (screenP.Y - _tY) / _scale;
-        
+
         gameP = new PointF(gX, gY);
-        
+
         return true;
     }
 }

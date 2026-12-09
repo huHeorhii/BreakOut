@@ -22,33 +22,84 @@ public class GameEngine
     public const float MaxStep = 5;
     public const int PointsPerBrick = 100;
 
+    public const int StartingLives = 3;
+
     public List<Ball> Balls { get; } = new();
     public Paddle Paddle { get; } = new(GameWidth / 2, GameHeight - 100);
+    private bool _tapArmed;
 
     public List<Brick> Bricks { get; } = new();
+    public int Lives { get; private set; }
     public int Score { get; private set; }
+    public GameState State
+    {
+        get => field;
+        private set
+        {
+            field = value;
+            _tapArmed = false;
+        }
+        
+    }
 
     public GameEngine()
     {
-        Balls.Add(new Ball(GameWidth / 2, GameHeight / 2));
-        CreateBricks();
-        Score = 0;
+        NewGame();
     }
 
     public void Update(float dt)
     {
-        foreach (var ball in Balls)
+        switch (State)
         {
-            var steps = (int) MathF.Ceiling(Math.Max(1, ball.Speed * dt / MaxStep));
-            var stepDt = dt / steps;
+            case GameState.Serving:
+                Balls[0].PosX = Paddle.PosX;
+                Balls[0].PosY = Paddle.Bounds.Top - Balls[0].Radius;
+                break;
+            case GameState.Playing:
+                foreach (var ball in Balls)
+                {
+                    var steps = (int)MathF.Ceiling(Math.Max(1, ball.Speed * dt / MaxStep));
+                    var stepDt = dt / steps;
 
-            for (int i = 0; i < steps; i++)
-            {
-                ball.Move(stepDt);
-                WallBounce(ball);
-                PaddleBounce(ball);
-                BrickBounce(ball);
-            }
+                    for (int i = 0; i < steps; i++)
+                    {
+                        ball.Move(stepDt);
+                        WallBounce(ball);
+                        PaddleBounce(ball);
+                        BrickBounce(ball);
+                    }
+                }
+
+                for (int i = Balls.Count - 1; i >= 0; i--)
+                    if (Balls[i].Top > GameHeight)
+                        Balls.RemoveAt(i);
+
+                int brokenBrickCount = 0;
+                foreach (var brick in Bricks)
+                    if (brick.IsBroken)
+                        brokenBrickCount++;
+
+                if (brokenBrickCount == Bricks.Count)
+                {
+                    State = GameState.Win;
+                    break;
+                }
+
+                if (Balls.Count == 0)
+                {
+                    Lives--;
+                    if (Lives != 0)
+                    {
+                        State = GameState.Serving;
+                        Balls.Add(new Ball(Paddle.PosX, Paddle.Bounds.Top - Ball.DefaultRadius));
+                    }
+                    else
+                    {
+                        State = GameState.GameOver;
+                    }
+                }
+
+                break;
         }
     }
 
@@ -74,11 +125,7 @@ public class GameEngine
             ball.PosY = ball.Radius;
         }
         // Floor collision
-        else if (ball.Bottom >= GameHeight)
-        {
-            ball.VelY = -Math.Abs(ball.VelY);
-            ball.PosY = GameHeight - ball.Radius;
-        }
+        // Is not checked, as the ball should be lost beneath the floor
     }
 
     private void PaddleBounce(Ball ball)
@@ -158,5 +205,45 @@ public class GameEngine
                 Bricks.Add(new Brick(x, y, brickWidth, BrickHeight));
             }
         }
+    }
+
+    public void NewGame()
+    {
+        Balls.Clear();
+        Balls.Add(new Ball(Paddle.PosX, Paddle.Bounds.Top - Ball.DefaultRadius));
+
+        Bricks.Clear();
+        CreateBricks();
+
+        Paddle.PosX = GameWidth / 2;
+
+        Score = 0;
+        Lives = StartingLives;
+        State = GameState.Serving;
+    }
+
+    public void Tap()
+    {
+        if (!_tapArmed) return;
+        _tapArmed = false;
+        switch (State)
+        {
+            case GameState.Serving:
+                float dirX = Random.Shared.Next(2) == 0 ? 1 : -1;
+                Balls[0].VelX = Ball.DefaultXVel * dirX;
+                Balls[0].VelY = Ball.DefaultYVel;
+                State = GameState.Playing;
+                break;
+
+            case GameState.GameOver:
+            case GameState.Win:
+                NewGame();
+                break;
+        }
+    }
+
+    public void PressStarted()
+    {
+        _tapArmed = true;
     }
 }

@@ -14,9 +14,9 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
-        
+
         InitialiseTimer();
-        
+
         _drawable = new GameDrawable(_engine);
         GameView.Drawable = _drawable;
         InitialiseGameView();
@@ -43,11 +43,23 @@ public partial class MainPage : ContentPage
             _engine.MovePaddleTo(position.X);
     }
 
+    private void OnPointerTap(object? sender, TouchEventArgs e)
+    {
+        _engine.Tap();
+    }
+
+    private void OnTapStarted(object? sender, TouchEventArgs e)
+    {
+        _engine.PressStarted();
+    }
+
     private void InitialiseGameView()
     {
         GameView.StartInteraction += OnPointerMove;
+        GameView.StartInteraction += OnTapStarted;
         GameView.DragInteraction += OnPointerMove;
         GameView.MoveHoverInteraction += OnPointerMove;
+        GameView.EndInteraction += OnPointerTap;
     }
 
     private void InitialiseTimer()
@@ -56,7 +68,7 @@ public partial class MainPage : ContentPage
         _timer.Interval = TimeSpan.FromMilliseconds(TickIntervalMs);
         _timer.Tick += Tick;
     }
-    
+
     private void Tick(object? sender, EventArgs e)
     {
         var dt = (float)_stopwatch.Elapsed.TotalSeconds;
@@ -64,8 +76,7 @@ public partial class MainPage : ContentPage
         _stopwatch.Restart();
 
         _engine.Update(dt);
-        
+
         GameView.Invalidate();
     }
-    
 }
