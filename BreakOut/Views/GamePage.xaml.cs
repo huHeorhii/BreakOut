@@ -1,11 +1,10 @@
 ﻿using System.Diagnostics;
-
 using BreakOut.Game;
 using BreakOut.Models;
 
-namespace BreakOut;
+namespace BreakOut.Views;
 
-public partial class MainPage : ContentPage
+public partial class GamePage : ContentPage
 {
     private const int TickIntervalMs = 16;
     private const float MaxDtS = 0.1f;
@@ -13,8 +12,9 @@ public partial class MainPage : ContentPage
     private readonly GameEngine _engine = new();
     private readonly Stopwatch _stopwatch = new();
     private readonly GameDrawable _drawable;
+    private Window? _window;
 
-    public MainPage()
+    public GamePage()
     {
         InitializeComponent();
 
@@ -24,27 +24,45 @@ public partial class MainPage : ContentPage
         GameView.Drawable = _drawable;
         InitialiseGameView();
 
-        InitialisePauseButton();
+        InitialiseButtons();
     }
 
     protected override void OnAppearing()
     {
+        _window = Shell.Current.Window;
+        Debug.WriteLine($"[WINDOW] _window is null: {_window == null}");
         base.OnAppearing();
-        Window?.Stopped += StopTick;
-        Window?.Deactivated += OnWindowDeactivated;
-        Window?.Resumed += ResumeTick;
+
         _stopwatch.Restart();
         _timer.Start();
+
+        if (_window == null)
+        {
+            Debug.WriteLine("[WARNING] Window is null! Auto-pause disabled!");
+            return;
+        }
+
+        _window.Stopped += StopTick;
+        _window.Deactivated += OnWindowDeactivated;
+        _window.Resumed += ResumeTick;
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        Window?.Stopped -= StopTick;
-        Window?.Deactivated -= OnWindowDeactivated;
-        Window?.Resumed -= ResumeTick;
+
         _timer.Stop();
         _stopwatch.Stop();
+
+        if (_window == null)
+        {
+            Debug.WriteLine("[WARNING] Window is null! Cannot unsubscribe!");
+            return;
+        }
+
+        _window.Stopped -= StopTick;
+        _window.Deactivated -= OnWindowDeactivated;
+        _window.Resumed -= ResumeTick;
     }
 
     private void OnPointerMove(object? sender, TouchEventArgs e)
@@ -69,23 +87,44 @@ public partial class MainPage : ContentPage
         _engine.TogglePause();
     }
 
-    private void UpdatePauseButton()
+    protected override bool OnBackButtonPressed()
+    {
+        switch (_engine.State)
+        {
+            case GameState.Playing:
+            case GameState.Serving:
+                _engine.ForcePause();
+                return true;
+        }
+
+        return false;
+    }
+
+    private async void ExitToMenu(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("..");
+    }
+
+    private void UpdateButtons()
     {
         switch (_engine.State)
         {
             case GameState.Paused:
                 PauseButton.IsVisible = true;
+                MenuButton.IsVisible = true;
                 PauseButton.Text = "Resume";
                 break;
 
             case GameState.Playing:
             case GameState.Serving:
                 PauseButton.IsVisible = true;
+                MenuButton.IsVisible = false;
                 PauseButton.Text = "Pause";
                 break;
 
             default:
                 PauseButton.IsVisible = false;
+                MenuButton.IsVisible = true;
                 PauseButton.Text = "Pause";
                 break;
         }
@@ -94,6 +133,7 @@ public partial class MainPage : ContentPage
     private void OnWindowDeactivated(object? sender, EventArgs e)
     {
         _engine.ForcePause();
+        Debug.WriteLine("[WINDOW] Window Deactivated!");
     }
 
     private void StopTick(object? sender, EventArgs e)
@@ -117,9 +157,10 @@ public partial class MainPage : ContentPage
         GameView.EndInteraction += OnPointerTap;
     }
 
-    private void InitialisePauseButton()
+    private void InitialiseButtons()
     {
         PauseButton.Clicked += OnPausePressed;
+        MenuButton.Clicked += ExitToMenu;
     }
 
     private void InitialiseTimer()
@@ -138,6 +179,6 @@ public partial class MainPage : ContentPage
         _engine.Update(dt);
 
         GameView.Invalidate();
-        UpdatePauseButton();
+        UpdateButtons();
     }
 }

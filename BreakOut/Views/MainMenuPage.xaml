@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BreakOut.Views.MainMenuPage"
+             Shell.NavBarIsVisible="False">
+
+    <Grid ColumnDefinitions="*"
+          RowDefinitions="*, *"
+          VerticalOptions="Center"
+          HorizontalOptions="Center"
+          RowSpacing="200"
+          MaximumWidthRequest="1000">
+
+        <Label x:Name="MenuTitle"
+               FontSize="48"
+               Text="BreakOut"
+               Grid.Row="0" 
+               HorizontalOptions="Center"/>
+        <Button x:Name="MenuPlayButton"
+                Grid.Row="1"
+                Text="Play" 
+                FontSize="20"
+                WidthRequest="500"
+                HeightRequest="150"
+                HorizontalOptions="Center"/>
+
+    </Grid>
+
+</ContentPage>

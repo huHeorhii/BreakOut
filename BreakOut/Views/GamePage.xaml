@@ -2,9 +2,9 @@
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="BreakOut.MainPage"
+             x:Class="BreakOut.Views.GamePage"
              Shell.NavBarIsVisible="False">
-    
+
     <Grid ColumnDefinitions="*"
           RowDefinitions="*">
         <GraphicsView x:Name="GameView"></GraphicsView>
@@ -12,7 +12,16 @@
                 WidthRequest="100"
                 HeightRequest="100"
                 HorizontalOptions="End"
-                VerticalOptions="End"></Button>
+                VerticalOptions="End">
+        </Button>
+        <Button x:Name="MenuButton"
+                Text="Main Menu"
+                WidthRequest="100"
+                HeightRequest="100"
+                HorizontalOptions="End"
+                VerticalOptions="End"
+                Margin="0,0,0,100">
+        </Button>
     </Grid>
 
 </ContentPage>
