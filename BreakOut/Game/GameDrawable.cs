@@ -58,21 +58,21 @@ public class GameDrawable : IDrawable
         {
             if (bricks[i].IsBroken) continue;
 
-            switch (i / GameEngine.Columns)
+            switch (bricks[i].HitsRemaining)
             {
-                case 0:
+                case 5:
                     canvas.FillColor = Colors.DarkBlue;
                     break;
-                case 1:
+                case 4:
                     canvas.FillColor = Colors.DarkGreen;
                     break;
-                case 2:
+                case 3:
                     canvas.FillColor = Colors.Orange;
                     break;
-                case 3:
+                case 2:
                     canvas.FillColor = Colors.Yellow;
                     break;
-                case 4:
+                case 1:
                     canvas.FillColor = Colors.Red;
                     break;
                 default:

@@ -168,7 +168,11 @@ public class GameEngine
                 CollisionHelper.BounceOffRect(ball, brick.Bounds);
 
                 brick.HitsRemaining--;
-                Score += PointsPerBrick;
+                if (brick.HitsRemaining == 0)
+                {
+                    Score += PointsPerBrick * brick.InitialHits;
+                }
+
                 break;
             }
         }
@@ -217,7 +221,7 @@ public class GameEngine
             {
                 var x = SideMargin + j * (brickWidth + BrickGap);
 
-                Bricks.Add(new Brick(x, y, brickWidth, BrickHeight));
+                Bricks.Add(new Brick(x, y, brickWidth, BrickHeight, 1));
             }
         }
     }
@@ -269,7 +273,7 @@ public class GameEngine
             case GameState.Paused:
                 State = _prevState;
                 break;
-            
+
             default:
                 ForcePause();
                 break;

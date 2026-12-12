@@ -3,13 +3,15 @@ namespace BreakOut.Models;
 public class Brick
 {
     private int _hitsRemaining;
+    private int _initialHits;
 
     public bool IsBroken => HitsRemaining <= 0;
 
-    public Brick(float posX, float posY, float width, float height)
+    public Brick(float posX, float posY, float width, float height, int hits)
     {
         Bounds = new RectF(posX, posY, width, height);
-        _hitsRemaining = 1;
+        HitsRemaining = hits;
+        _initialHits = hits;
     }
     
     public int HitsRemaining
@@ -17,6 +19,8 @@ public class Brick
         get => _hitsRemaining;
         set => _hitsRemaining = value;
     }
+
+    public int InitialHits => _initialHits;
 
     public RectF Bounds { get;}
 }
