@@ -79,6 +79,8 @@ public class GameDrawable : IDrawable
                     canvas.FillColor = Colors.White;
                     break;
             }
+            
+            if (bricks[i].IsUnbreakable) canvas.FillColor = Colors.DarkOrchid;
 
             canvas.FillRectangle(bricks[i].Bounds);
             canvas.DrawRectangle(bricks[i].Bounds);
@@ -119,6 +121,16 @@ public class GameDrawable : IDrawable
                 canvas.DrawString("you paused? :/", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
                 break;
+            
+            case GameState.LevelComplete:
+                canvas.FillColor = Colors.DarkGoldenrod;
+                canvas.FillRectangle(msgBox);
+                canvas.DrawString($"you finished the {_engine.CurrentLevelName}‽ S:()", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
+                    HorizontalAlignment.Center, VerticalAlignment.Center);
+                canvas.FontSize = 20;
+                canvas.DrawString($"Tap to go to \"{_engine.NextLevelName}\"!", msgBox.X, msgBox.Y + 30, msgBox.Width, msgBox.Height,
+                    HorizontalAlignment.Center, VerticalAlignment.Center);
+                break;
         }
 
 
@@ -126,9 +138,11 @@ public class GameDrawable : IDrawable
 
         canvas.FontSize = 20;
         canvas.FontColor = Colors.FloralWhite;
-        canvas.DrawString("Score: " + _engine.Score, 0, 0, dirtyRect.Width, 25, HorizontalAlignment.Left,
+        canvas.DrawString($"Score: {_engine.Score}", 0, 0, dirtyRect.Width, 25, HorizontalAlignment.Left,
             VerticalAlignment.Top);
-        canvas.DrawString("Lives: " + _engine.Lives, 0, 20, dirtyRect.Width, 25, HorizontalAlignment.Left,
+        canvas.DrawString($"Lives: {_engine.Lives}", 0, 25, dirtyRect.Width, 25, HorizontalAlignment.Left,
+            VerticalAlignment.Top);
+        canvas.DrawString($"Level: \"{_engine.CurrentLevelName}\"", 0, 0, dirtyRect.Width, 25, HorizontalAlignment.Right,
             VerticalAlignment.Top);
     }
 

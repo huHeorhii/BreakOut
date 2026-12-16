@@ -15,7 +15,7 @@ public class GameEngine
     public const float MaxBounceRatio = 0.6f;
     public const float PaddleInfluence = 0.5f;
 
-    public const int Rows = 5;
+    public const int MaxRows = 10;
     public const int Columns = 10;
     public const float BrickHeight = 20;
     public const float BrickGap = 0;
@@ -35,6 +35,11 @@ public class GameEngine
     public List<Brick> Bricks { get; } = new();
     public int Lives { get; private set; }
     public int Score { get; private set; }
+
+    public int CurrentLevel { get; private set; }
+    public string CurrentLevelName => LevelFactory.GetLevel(CurrentLevel).Name;
+    public string NextLevelName => LevelFactory.GetLevel(CurrentLevel + 1).Name;
+    public float SpeedMultiplier { get; private set; }
 
     public GameState State
     {
@@ -85,12 +90,20 @@ public class GameEngine
 
                 int brokenBrickCount = 0;
                 foreach (var brick in Bricks)
-                    if (brick.IsBroken)
+                    if (brick.IsBroken || brick.IsUnbreakable)
                         brokenBrickCount++;
 
                 if (brokenBrickCount == Bricks.Count)
                 {
-                    State = GameState.Win;
+                    if (CurrentLevel < LevelFactory.LevelCount - 1)
+                    {
+                        State = GameState.LevelComplete;
+                    }
+                    else
+                    {
+                        State = GameState.Win;
+                    }
+
                     break;
                 }
 
@@ -158,6 +171,10 @@ public class GameEngine
         }
     }
 
+    // Lives affect the score by being an extra multiplier on top of the existing scoring system
+    // e.g. by having 3 lives, the player gets x3 score for each broken brick.
+    // Having less lives gives less bonus
+    // This may be changed in the future
     private void BrickBounce(Ball ball)
     {
         foreach (var brick in Bricks)
@@ -167,10 +184,11 @@ public class GameEngine
             {
                 CollisionHelper.BounceOffRect(ball, brick.Bounds);
 
-                brick.HitsRemaining--;
+                if (!brick.IsUnbreakable) brick.HitsRemaining--;
+
                 if (brick.HitsRemaining == 0)
                 {
-                    Score += PointsPerBrick * brick.InitialHits;
+                    Score += PointsPerBrick * brick.InitialHits * Lives;
                 }
 
                 break;
@@ -208,36 +226,61 @@ public class GameEngine
                 break;
         }
     }
-
-    public void CreateBricks()
+    
+    public void CreateBricks(LevelDefinition level)
     {
         var brickWidth = (GameWidth - 2 * SideMargin - (Columns - 1) * BrickGap) / Columns;
+        SpeedMultiplier = level.SpeedMultiplier;
 
-        for (int i = 0; i < Rows; i++)
+        for (int i = 0; i < MaxRows; i++)
         {
+            if (level.Layout.Length <= i) break;
+
             var y = TopOffset + i * (BrickHeight + BrickGap);
 
             for (int j = 0; j < Columns; j++)
             {
+                if (level.Layout[i].Length <= j) continue;
+
                 var x = SideMargin + j * (brickWidth + BrickGap);
 
-                Bricks.Add(new Brick(x, y, brickWidth, BrickHeight, 1));
+                switch (level.Layout[i][j])
+                {
+                    case '1': case '2': case '3':
+                    case '4': case '5':
+                        Bricks.Add(new Brick(x, y, brickWidth, BrickHeight, level.Layout[i][j] - '0'));
+                        break;
+
+                    case '-':
+                        Bricks.Add(new Brick(x, y, brickWidth, BrickHeight, '-'));
+                        break;
+
+                    default:
+                        break;
+                }
             }
         }
     }
 
     public void NewGame()
     {
-        Balls.Clear();
-        Balls.Add(new Ball(Paddle.PosX, Paddle.Bounds.Top - Ball.DefaultRadius));
-
-        Bricks.Clear();
-        CreateBricks();
-
-        Paddle.PosX = GameWidth / 2;
+        CurrentLevel = 0;
+        StartLevel();
 
         Score = 0;
         Lives = StartingLives;
+    }
+
+    public void StartLevel()
+    {
+        Balls.Clear();
+        Balls.Add(new Ball(Paddle.PosX, Paddle.Bounds.Top - Ball.DefaultRadius));
+        
+        Bricks.Clear();
+        CreateBricks(LevelFactory.GetLevel(CurrentLevel));
+        
+        Paddle.PosX = GameWidth / 2;
+        
         State = GameState.Serving;
     }
 
@@ -249,14 +292,18 @@ public class GameEngine
         {
             case GameState.Serving:
                 float dirX = Random.Shared.Next(2) == 0 ? 1 : -1;
-                Balls[0].VelX = Ball.DefaultXVel * dirX;
-                Balls[0].VelY = Ball.DefaultYVel;
+                Balls[0].VelX = Ball.DefaultXVel * dirX * SpeedMultiplier;
+                Balls[0].VelY = Ball.DefaultYVel * SpeedMultiplier;
                 State = GameState.Playing;
                 break;
 
             case GameState.GameOver:
             case GameState.Win:
                 NewGame();
+                break;
+            case GameState.LevelComplete:
+                CurrentLevel++;
+                StartLevel();
                 break;
         }
     }

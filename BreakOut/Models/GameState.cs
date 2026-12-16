@@ -6,5 +6,6 @@ public enum GameState
     Playing,
     GameOver,
     Win,
-    Paused
+    Paused,
+    LevelComplete
 }
