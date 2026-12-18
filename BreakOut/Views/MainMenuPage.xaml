@@ -6,7 +6,7 @@
              Shell.NavBarIsVisible="False">
 
     <Grid ColumnDefinitions="*"
-          RowDefinitions="*, *"
+          RowDefinitions="*, *, *"
           VerticalOptions="Center"
           HorizontalOptions="Center"
           RowSpacing="200"
@@ -15,15 +15,23 @@
         <Label x:Name="MenuTitle"
                FontSize="48"
                Text="BreakOut"
-               Grid.Row="0" 
-               HorizontalOptions="Center"/>
+               Grid.Row="0"
+               HorizontalOptions="Center" />
         <Button x:Name="MenuPlayButton"
                 Grid.Row="1"
-                Text="Play" 
+                Text="Play"
                 FontSize="20"
                 WidthRequest="500"
                 HeightRequest="150"
-                HorizontalOptions="Center"/>
+                HorizontalOptions="Center" />
+        <Grid ColumnDefinitions="*"
+              Grid.Row="2">
+            <Label x:Name="HighScoreLabel"
+                   Text=""
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center">
+            </Label>
+        </Grid>
 
     </Grid>
 

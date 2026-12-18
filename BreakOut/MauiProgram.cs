@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using BreakOut.Services;
+using BreakOut.Views;
+using Microsoft.Extensions.Logging;
 
 namespace BreakOut;
 
@@ -14,6 +16,11 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
+
+        builder.Services.AddSingleton<StorageService>();
+        builder.Services.AddSingleton<ProgressService>();
+        builder.Services.AddTransient<GamePage>();
+        builder.Services.AddTransient<MainMenuPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
