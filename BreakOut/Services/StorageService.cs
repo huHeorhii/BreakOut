@@ -6,6 +6,7 @@ namespace BreakOut.Services;
 public class StorageService
 {
     private readonly JsonSerializerOptions _options = new() { WriteIndented = true };
+    private readonly SemaphoreSlim _semaphore = new(1, 1);
     public bool LastLoadWasCorrupt { get; private set; }
 
     private string GetPath(string filename)
@@ -53,7 +54,9 @@ public class StorageService
     {
         var path = GetPath(filename);
         var tempPath = path + ".tmp";
-
+        
+        await _semaphore.WaitAsync();
+        
         try
         {
             var json = JsonSerializer.Serialize(obj, _options);
@@ -68,6 +71,10 @@ public class StorageService
         catch (UnauthorizedAccessException uae)
         {
             Debug.WriteLine($"[ACCESS] Failed to save file! {uae.Message}");
+        }
+        finally
+        {
+            _semaphore.Release();
         }
         
 

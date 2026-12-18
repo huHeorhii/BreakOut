@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using BreakOut.Models;
 using BreakOut.Services;
 
 namespace BreakOut.Views;

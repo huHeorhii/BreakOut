@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using BreakOut.Game;
 using BreakOut.Models;
+using BreakOut.Services;
 
 namespace BreakOut.Views;
 
@@ -13,8 +14,9 @@ public partial class GamePage : ContentPage
     private readonly Stopwatch _stopwatch = new();
     private readonly GameDrawable _drawable;
     private Window? _window;
+    private readonly ProgressService _progress;
 
-    public GamePage()
+    public GamePage(ProgressService progress)
     {
         InitializeComponent();
 
@@ -25,6 +27,11 @@ public partial class GamePage : ContentPage
         InitialiseGameView();
 
         InitialiseButtons();
+
+        _progress = progress;
+
+        _engine.LevelCompleted += OnLevelCompleted;
+        _engine.GameEnded += OnGameEnd;
     }
 
     protected override void OnAppearing()
@@ -98,6 +105,20 @@ public partial class GamePage : ContentPage
         }
 
         return false;
+    }
+
+    private async void OnGameEnd(object? sender, EventArgs e)
+    {
+        var result = await _progress.RecordGameEndAsync(_engine.Score);
+        if (!result)
+            await DisplayAlertAsync("Error!", "Could not save the game!", "OK");
+    }
+
+    private async void OnLevelCompleted(object? sender, EventArgs e)
+    {
+        var result = await _progress.RecordLevelCompleteAsync(_engine.CurrentLevel, _engine.LevelScore);
+        if (!result)
+            await DisplayAlertAsync("Error!", "Could not save the game!", "OK");
     }
 
     private async void ExitToMenu(object? sender, EventArgs e)

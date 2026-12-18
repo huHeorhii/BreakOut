@@ -35,6 +35,8 @@ public class GameEngine
     public List<Brick> Bricks { get; } = new();
     public int Lives { get; private set; }
     public int Score { get; private set; }
+    private int _initialScore;
+    public int LevelScore => Score - _initialScore;
 
     public int CurrentLevel { get; private set; }
     public string CurrentLevelName => LevelFactory.GetLevel(CurrentLevel).Name;
@@ -60,6 +62,9 @@ public class GameEngine
     {
         NewGame();
     }
+
+    public event EventHandler? LevelCompleted;
+    public event EventHandler? GameEnded;
 
     public void Update(float dt)
     {
@@ -98,10 +103,13 @@ public class GameEngine
                     if (CurrentLevel < LevelFactory.LevelCount - 1)
                     {
                         State = GameState.LevelComplete;
+                        LevelCompleted?.Invoke(this, EventArgs.Empty);
                     }
                     else
                     {
                         State = GameState.Win;
+                        LevelCompleted?.Invoke(this, EventArgs.Empty);
+                        GameEnded?.Invoke(this, EventArgs.Empty);
                     }
 
                     break;
@@ -118,6 +126,7 @@ public class GameEngine
                     else
                     {
                         State = GameState.GameOver;
+                        GameEnded?.Invoke(this, EventArgs.Empty);
                     }
                 }
 
@@ -226,7 +235,7 @@ public class GameEngine
                 break;
         }
     }
-    
+
     public void CreateBricks(LevelDefinition level)
     {
         var brickWidth = (GameWidth - 2 * SideMargin - (Columns - 1) * BrickGap) / Columns;
@@ -246,8 +255,11 @@ public class GameEngine
 
                 switch (level.Layout[i][j])
                 {
-                    case '1': case '2': case '3':
-                    case '4': case '5':
+                    case '1':
+                    case '2':
+                    case '3':
+                    case '4':
+                    case '5':
                         Bricks.Add(new Brick(x, y, brickWidth, BrickHeight, level.Layout[i][j] - '0'));
                         break;
 
@@ -265,22 +277,24 @@ public class GameEngine
     public void NewGame()
     {
         CurrentLevel = 0;
-        StartLevel();
-
         Score = 0;
         Lives = StartingLives;
+
+        StartLevel();
     }
 
     public void StartLevel()
     {
+        _initialScore = Score;
+
         Balls.Clear();
         Balls.Add(new Ball(Paddle.PosX, Paddle.Bounds.Top - Ball.DefaultRadius));
-        
+
         Bricks.Clear();
         CreateBricks(LevelFactory.GetLevel(CurrentLevel));
-        
+
         Paddle.PosX = GameWidth / 2;
-        
+
         State = GameState.Serving;
     }
 

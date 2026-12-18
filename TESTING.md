@@ -58,10 +58,6 @@
  3. Check MacCatalyst CBCE 3.
  4. Check MacCatalyst CBCE 4.
 ```
-
-
-
-
 # ProgressService tests
 
 ## Loading tests
@@ -71,6 +67,8 @@
 |1|No existing file|HighScore is 0; No alert|As Expected|
 |2|File from previous section|HighScore is 123|As Expected|
 |3|Garbage file|Alert **once**; HighScore is 0; No second alert|As Expected|
+
+#### Case-by-case explanation
 
 ```
  1. The program does not crash/alert. It uses default values set in the service, including HighScore.
@@ -89,6 +87,8 @@
 |5|"Levels" contains a null entry|The null entry is replaced with an empty level, the others are stored|As Expected|
 |6|"Version" is 99|The version gets overwritten to 1 on loading; Does not break|As Expected|
 
+#### Case-by-case explanation
+
 ```
  1. The program does not crash and the file is set to default with the exception of the high score that was set previously.
  2. Same as 1.
@@ -96,4 +96,49 @@
  4. The levels that were not outside of defined bounds are saved, while the others are unused.
  5. The null entry does not crash the program and the level is set to the default values.
  6. The version does not affect the current program much, the values stored in previously defined fields are transfered, while the version is overwritten to 1 (current version of the format as of Dec 18).
+```
+
+# Saving Game Progress
+
+```
+ Tests started with an empty savedata.json and only 1 brick per each level
+```
+## Saving initiated by GamePage
+
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Only 1st level completed, then quit|Best score for level saved; HighScore is 0|As Expected|
+|2|Clear 1st level, lose level 2|Best score for level 2 is not saved; Highscore is saved|As Expected|
+|3|Clear 1st level with a lower score|Previous best score for level is unchanged|As Expected|
+|4|Lose on level 2 with a lower score|Previous high score for game is unchanged|As Expected|
+|5|Clear all 3 levels|Levels 2 and 3 marked as complete; High score is saved if higher|As Expected; With A But|
+|6|Restart from previous game|After C6, restart the game; The score and level score are 0|As Expected|
+|7|Quit to menu while playing|Progress for the level/game is not saved|As Expected|
+
+```
+ 1. The level is marked as complete in the JSON file, and contains the best score of 300. Other levels are unaffected and High Score is not set.
+ 2. The second level is not marked as saved, and its score is not saved to the JSON file. The score obtained from the first level is saved as the High Score (300 in this case).
+ 3. Since only the best score for the level is saved, the lower score is not saved. 200 points that were obtained (by losing a life) did not overwrite the 300 previously saved.
+ 4. Done immediately after 3. High Score remains at 300 and does not get overwritten to 200, as it is lower.
+ 5. The game was cleared with the High Score of 1200. It does get saved in the file, and is displayed on the main menu page. BUT: Since the game saves both the level data and the game data at the same time, it makes the game page display an alert.
+ 6. The scores displayed in the game page are 0, meaning that the scores saved in the game engine are also all 0.
+ 7. The game design is that the game and level progress is not saved if you quit to menu. The file reflects the design choice.
+```
+
+
+## Retry of test 5
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|R5|Clear all 3 levels|Same expectation as 5 above|As Expected|
+
+```
+ R5. The game now adheres to the expectations as 5 above, without BUTs. The alert/debug message was caused by SaveAsync<> being run twice at the same time. It did save on MacCatalyst/Andoid as they have a different approach to files. Windows would not have saved the high score. This was fixed using semaphore.
+```
+
+## Windows check
+
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Clear all 3 levels|Same behaviour as 5R in MacCatalyst/Android|TODO|
+```
 ```

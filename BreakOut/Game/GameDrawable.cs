@@ -133,16 +133,17 @@ public class GameDrawable : IDrawable
                 break;
         }
 
-
         canvas.RestoreState();
 
         canvas.FontSize = 20;
         canvas.FontColor = Colors.FloralWhite;
-        canvas.DrawString($"Score: {_engine.Score}", 0, 0, dirtyRect.Width, 25, HorizontalAlignment.Left,
+        canvas.DrawString($"Score: {_engine.LevelScore}", 0, 0, dirtyRect.Width, 25, HorizontalAlignment.Left,
             VerticalAlignment.Top);
         canvas.DrawString($"Lives: {_engine.Lives}", 0, 25, dirtyRect.Width, 25, HorizontalAlignment.Left,
             VerticalAlignment.Top);
         canvas.DrawString($"Level: \"{_engine.CurrentLevelName}\"", 0, 0, dirtyRect.Width, 25, HorizontalAlignment.Right,
+            VerticalAlignment.Top);
+        canvas.DrawString($"Total Score: {_engine.Score}", 0, 25, dirtyRect.Width, 25, HorizontalAlignment.Right,
             VerticalAlignment.Top);
     }
 
