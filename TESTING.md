@@ -142,3 +142,42 @@
 |1|Clear all 3 levels|Same behaviour as 5R in MacCatalyst/Android|TODO|
 ```
 ```
+
+# Level select and progress tracking
+```
+Tests started with savedata.json deleted. The levels are replaced for easier testing.
+```
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Fresh save|Level 1 is unlocked, the rest are blocked|As Expected|
+|2|Trying to open a locked level|Nothing happens|As Expected|
+|3|Clear Level 1, return|Level 1 is completed and has its best score displayed|As Expected|
+|4|Start at Level 2|Level 2 is opened; If completed, the level's best score is displayed|As Expected|
+|5|Lose Level 2|Displays a game over message and prompts to restart the level|Restarts the game and sets to campaign|
+|6|Selecting the same level again|The level opens both times|As Expected|
+|7|Corrupt save|Alert in the menu page, the game does not crash and behaves like a new save|As Expected|
+|8|Incomplete level data in savedata.json|Program does not crash, Level 1 is marked as complete, Level 2 is unlocked, Level 3 is locked|As Expected|
+|9|Campaign mode progresses|When choosing "Play", the levels progress unlike in level selection|As Expected|
+```
+ 1. The game starts with a fresh save, with the first level open, while the rest are locked.
+ 2. The option is clickable, providing visual feedback, but does not go through to the level.
+ 3. The level is marked as cleared. The level does not progress further and when going back to the level menu, the first level is marked as complete, its best score is displayed in the block and level 2 is unlocked.
+ 4. The second level is opened, can be played through, and repeats the same story as the first level. (Win = score is saved and level 3 is unlocked).
+ 5. Instead of restarting the level, the engine starts a breakout campaign. This means that the game over state does not check if the current game is campaign or not. TODO: fix this.
+ 6. Going into the level, leaving and choosing the level again shows no abnormal behaviour. The level loads and the user can play it.
+ 7. The save is marked as corrupt, the program does not crash, the game progress is reset and the game state is identical to the fresh save from the very beginning.
+ 8. Empty level data is replaced with new level data when loading the save file. This prevents the program from crashing and lets the game from progressing properly.
+ 9. The campaign does not get stuck in the level, and it progresses to the next level as expected.
+```
+
+## Retry of test 5
+
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|R5|Lose Level 2|Same as 5 above|As Expected|
+
+```
+ R5. The game now does not switch from single level mode to campaign when losing. With it now restarting in that level as expected.
+```
+
+**NOTE:** The game does call GameEnded event in single level mode. This is done **intentionally**. It only saves **per-level highscore**.

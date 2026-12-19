@@ -5,7 +5,7 @@ using BreakOut.Services;
 
 namespace BreakOut.Views;
 
-public partial class GamePage : ContentPage
+public partial class GamePage : ContentPage, IQueryAttributable
 {
     private const int TickIntervalMs = 16;
     private const float MaxDtS = 0.1f;
@@ -15,6 +15,7 @@ public partial class GamePage : ContentPage
     private readonly GameDrawable _drawable;
     private Window? _window;
     private readonly ProgressService _progress;
+    public const string QueryKey = "Level";
 
     public GamePage(ProgressService progress)
     {
@@ -201,5 +202,19 @@ public partial class GamePage : ContentPage
 
         GameView.Invalidate();
         UpdateButtons();
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue(QueryKey, out var chosenLevel))
+        {
+            if (chosenLevel is int levelIndex)
+            {
+                if (_progress.IsUnlocked(levelIndex))
+                    _engine.NewGame(levelIndex, campaignMode: false);
+                else
+                   ExitToMenu(new(), new());
+            }
+        }
     }
 }

@@ -43,6 +43,8 @@ public class GameEngine
     public string NextLevelName => LevelFactory.GetLevel(CurrentLevel + 1).Name;
     public float SpeedMultiplier { get; private set; }
 
+    public bool IsCampaign { get; private set; }
+
     public GameState State
     {
         get;
@@ -100,7 +102,8 @@ public class GameEngine
 
                 if (brokenBrickCount == Bricks.Count)
                 {
-                    if (CurrentLevel < LevelFactory.LevelCount - 1)
+                    if (CurrentLevel < LevelFactory.LevelCount - 1 ||
+                        !IsCampaign)
                     {
                         State = GameState.LevelComplete;
                         LevelCompleted?.Invoke(this, EventArgs.Empty);
@@ -126,7 +129,8 @@ public class GameEngine
                     else
                     {
                         State = GameState.GameOver;
-                        GameEnded?.Invoke(this, EventArgs.Empty);
+                        if (IsCampaign)
+                            GameEnded?.Invoke(this, EventArgs.Empty);
                     }
                 }
 
@@ -274,9 +278,10 @@ public class GameEngine
         }
     }
 
-    public void NewGame()
+    public void NewGame(int chosenLevel = 0, bool campaignMode = true)
     {
-        CurrentLevel = 0;
+        CurrentLevel = Math.Clamp(chosenLevel, 0, LevelFactory.LevelCount - 1);
+        IsCampaign = campaignMode;
         Score = 0;
         Lives = StartingLives;
 
@@ -313,11 +318,23 @@ public class GameEngine
 
             case GameState.GameOver:
             case GameState.Win:
+                if (!IsCampaign)
+                {
+                    NewGame(CurrentLevel, campaignMode: false);
+                    break;
+                }
                 NewGame();
                 break;
             case GameState.LevelComplete:
-                CurrentLevel++;
-                StartLevel();
+                if (IsCampaign)
+                {
+                    CurrentLevel++;
+                    StartLevel();
+                }
+                else
+                {
+                    NewGame(CurrentLevel, campaignMode: false);
+                }
                 break;
         }
     }

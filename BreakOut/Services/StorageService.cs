@@ -90,7 +90,7 @@ public class StorageService
         }
         catch (Exception e)
         {
-            Debug.WriteLine("[ERROR] Failed to isolate file!");
+            Debug.WriteLine($"[ERROR] Failed to isolate file! {e.Message}");
         }
     }
 }

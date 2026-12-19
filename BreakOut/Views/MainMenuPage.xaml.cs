@@ -12,6 +12,7 @@ public partial class MainMenuPage : ContentPage
         InitializeComponent();
         _progress = progress;
         MenuPlayButton.Clicked += StartGame;
+        MenuLevelsButton.Clicked += SelectLevel;
     }
     
     protected override async void OnAppearing()
@@ -23,6 +24,11 @@ public partial class MainMenuPage : ContentPage
     private async void StartGame(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(GamePage));
+    }
+
+    private async void SelectLevel(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(LevelSelectPage));
     }
 
     private async Task LoadContent()

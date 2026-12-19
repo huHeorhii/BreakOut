@@ -21,6 +21,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ProgressService>();
         builder.Services.AddTransient<GamePage>();
         builder.Services.AddTransient<MainMenuPage>();
+        builder.Services.AddTransient<LevelSelectPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

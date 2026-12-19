@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:BreakOut.Models"
+             x:Class="BreakOut.Views.LevelSelectPage"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="*, 5*"
+          MaximumWidthRequest="1000">
+        <Button x:Name="BackButton"
+                Text="Back"
+                Grid.Row="0" />
+        <CollectionView x:Name="LevelSelectView"
+                        Grid.Row="1">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:LevelSelectItem">
+                    <Grid HeightRequest="150"
+                          RowDefinitions="*"
+                          ColumnDefinitions="*, *, *">
+                        <Label
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            Grid.Column="0"
+                            Text="{Binding LevelName}"
+                            Opacity="{Binding RowOpacity}" />
+                        <Label
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            Grid.Column="1"
+                            Text="{Binding BestText}"
+                            Opacity="{Binding RowOpacity}" />
+                        <Label
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            Grid.Column="2"
+                            Text="{Binding CompletedText}"
+                            Opacity="{Binding RowOpacity}" />
+                        <Label
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Fill"
+                            HorizontalTextAlignment="Center"
+                            VerticalTextAlignment="Center"
+                            IsVisible="{Binding LockedDisplayed}"
+                            FontSize="24"
+                            Grid.ColumnSpan="3"
+                            Grid.Column="0"
+                            Text="{Binding UnlockedText}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
