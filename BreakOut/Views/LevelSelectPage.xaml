@@ -6,17 +6,19 @@
              x:Class="BreakOut.Views.LevelSelectPage"
              Shell.NavBarIsVisible="False">
 
-    <Grid RowDefinitions="*, 5*"
-          MaximumWidthRequest="1000">
+    <Grid RowDefinitions="Auto, *"
+          MaximumWidthRequest="1000"
+          RowSpacing="20"
+          Margin="20">
         <Button x:Name="BackButton"
                 Text="Back"
-                Grid.Row="0" />
+                Grid.Row="0"
+                MaximumWidthRequest="200" />
         <CollectionView x:Name="LevelSelectView"
                         Grid.Row="1">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:LevelSelectItem">
                     <Grid HeightRequest="150"
-                          RowDefinitions="*"
                           ColumnDefinitions="*, *, *">
                         <Label
                             HorizontalOptions="Center"

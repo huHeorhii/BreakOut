@@ -7,7 +7,8 @@ public partial class AppShell : Shell
     public AppShell()
     {
         InitializeComponent();
-        Routing.RegisterRoute("GamePage", typeof(GamePage));
-        Routing.RegisterRoute("LevelSelectPage", typeof(LevelSelectPage));
+        Routing.RegisterRoute(nameof(GamePage), typeof(GamePage));
+        Routing.RegisterRoute(nameof(LevelSelectPage), typeof(LevelSelectPage));
+        Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
     }
 }

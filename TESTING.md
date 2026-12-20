@@ -181,3 +181,40 @@ Tests started with savedata.json deleted. The levels are replaced for easier tes
 ```
 
 **NOTE:** The game does call GameEnded event in single level mode. This is done **intentionally**. It only saves **per-level highscore**.
+
+# Settings save/load testing
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Missing File|Default values|As Expected|
+|2|Change all settings and save|All settings restored from file in the page|As Expected|
+|3|Theme Change|Change is immediately reflected in the app|As Expected|
+|4|Garbage File Info|Alert, restore defaults|As Expected|
+|5|Difficulty set to invalid number|Set to Normal in the object|As Expected|
+|6|Open and close without changes|Nothing changes in the file|As Expected|
+|7|Revert after changes|Settings get back to their previous values|As Expected|
+|8|Change then press back on android|Old values in the options|As Expected|
+```
+ 1. This is what happens when first opening the game. 
+ 2. When pressing save, a settings.json file appears in the directory with saved values in it. When reopening the settings page, options remain the ones that were chosen.
+ 3. Theme change is done immediately; when chaning to light theme, the app takes on the default maui light theme, same with dark theme. Changing to system ("Unspecified" in the enum) makes the app take on the same theme as the system (Light for android and dark for maccatalyst for me).
+ 4. When the file loads, alerts on the main menu page and restores to defaults set in the settings service. The file is isolated as expected as well.
+ 5. The settings service sets the difficulty level to its default as defined. The same thing happens with other enum fields in the game settings object.
+ 6. The settings stay the same, even if some settings were changed. They all revert back to their previous value if the user does not save them. NEW: The settings page also shows a label that indicates if any changes were done to the settings. Does not disappear if the change is reverted back, and I do not see the point in doing so.
+ 7. The revert button sets the state of the settings before they were modified, as expected. This is not a restore defaults button, also see no point in making one.
+ 8. The behaviour is the same as 6; The file does not change and previous values set in the settings are reverted back to.
+```
+
+# Layout scaling test
+
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Android Portrait|Visible without scrolling|As Expected|
+|2|Android Landscape|Visible, possibly with scrolling|As Expected|
+|3|MacCatalyst Windowed|Visible, possibly with scrolling|As Expected|
+|4|MacCatalyst Fullscreen|Content centered, buttons stay reasonable size|As Expected, but...|
+```
+ 1. The buttons are visible and look okay in portrait. 
+ 2. The buttons are also visible and look okay in landscape.
+ 3. The buttons look just like in android portrait.
+ 4. Since the screen is larger, the buttons look a little small in fullscreen. Minor point.
+```

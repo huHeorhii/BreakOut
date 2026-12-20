@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BreakOut.Views.SettingsPage"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, *, Auto"
+          ColumnDefinitions="*, *"
+          ColumnSpacing="50"
+          RowSpacing="20"
+          MaximumWidthRequest="1000"
+          Margin="20">
+        <Button x:Name="BackButton"
+                Text="Back"
+                Grid.Row="0"
+                Grid.ColumnSpan="2"
+                MaximumWidthRequest="200"
+                HorizontalOptions="Fill" />
+        <Label x:Name="UnsavedChangesLabel"
+               Text="You have unsaved changes!"
+               IsVisible="False"
+               Grid.Column="0" 
+               InputTransparent="True"/>
+        <ScrollView
+            Grid.Row="1"
+            Grid.ColumnSpan="2">
+            <VerticalStackLayout
+                Spacing="50">
+                <VerticalStackLayout>
+                    <Label Text="Difficulty" />
+                    <Picker x:Name="DifficultyPicker" />
+                </VerticalStackLayout>
+                <VerticalStackLayout>
+                    <Label Text="Theme" />
+                    <Picker x:Name="ThemePicker" />
+                </VerticalStackLayout>
+                <VerticalStackLayout>
+                    <Label Text="Paddle Colour" />
+                    <Picker x:Name="PaddleColourPicker" />
+                </VerticalStackLayout>
+                <Grid ColumnDefinitions="*, *"
+                      VerticalOptions="Center"
+                      x:Name="HapticsSetting">
+                    <Label Text="Haptics"
+                           Grid.Column="0" />
+                    <Switch x:Name="HapticsSwitch"
+                            HorizontalOptions="End"
+                            Grid.Column="1" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+        <Button x:Name="RevertButton"
+                Text="Revert"
+                Grid.Row="2"
+                Grid.Column="0"
+                MaximumWidthRequest="200"
+                HorizontalOptions="Fill" />
+        <Button x:Name="SaveButton"
+                Text="Save"
+                Grid.Row="2"
+                Grid.Column="1"
+                MaximumWidthRequest="200"
+                HorizontalOptions="Fill" />
+    </Grid>
+</ContentPage>

@@ -5,42 +5,36 @@
              x:Class="BreakOut.Views.MainMenuPage"
              Shell.NavBarIsVisible="False">
 
-    <Grid ColumnDefinitions="*"
-          RowDefinitions="*, *, *, *"
-          VerticalOptions="Center"
-          HorizontalOptions="Center"
-          RowSpacing="200"
-          MaximumWidthRequest="1000">
-
-        <Label x:Name="MenuTitle"
-               FontSize="48"
-               Text="BreakOut"
-               Grid.Row="0"
-               HorizontalOptions="Center" />
-        <Button x:Name="MenuPlayButton"
-                Grid.Row="1"
-                Text="Play"
-                FontSize="20"
-                MaximumWidthRequest="500"
-                MinimumWidthRequest="300"
-                HeightRequest="150"
-                HorizontalOptions="Center" />
-        <Button x:Name="MenuLevelsButton"
-                Grid.Row="2"
-                Text="Levels"
-                FontSize="20"
-                MaximumWidthRequest="500"
-                MinimumWidthRequest="300"
-                HeightRequest="150"
-                HorizontalOptions="Center" />
-        <Label x:Name="HighScoreLabel"
-               Grid.Row="3"
-               Text=""
-               HorizontalOptions="Center"
-               VerticalOptions="Center"
-               FontSize="24" />
-
-
-    </Grid>
+    <ScrollView
+        VerticalOptions="Center">
+        <VerticalStackLayout
+            Spacing="20"
+            Margin="20">
+            <Label x:Name="MenuTitle"
+                   FontSize="48"
+                   Text="BreakOut"
+                   HorizontalOptions="Center" />
+            <Button x:Name="MenuPlayButton"
+                    Text="Play"
+                    FontSize="20"
+                    MaximumWidthRequest="200"
+                    HorizontalOptions="Fill" />
+            <Button x:Name="MenuLevelsButton"
+                    Text="Levels"
+                    FontSize="20"
+                    MaximumWidthRequest="200"
+                    HorizontalOptions="Fill" />
+            <Button x:Name="MenuSettingsButton"
+                    Text="Settings"
+                    FontSize="20"
+                    MaximumWidthRequest="200"
+                    HorizontalOptions="Fill" />
+            <Label x:Name="HighScoreLabel"
+                   Text=""
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"
+                   FontSize="24" />
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>
