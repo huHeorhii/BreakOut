@@ -6,13 +6,15 @@ namespace BreakOut.Views;
 public partial class SettingsPage : ContentPage
 {
     private readonly SettingsService _settings;
+    private readonly ImageService _imageService;
 
     private Difficulty _savedDifficulty;
     private AppTheme _savedTheme;
     private RegisteredColors _savedPaddleColor;
     private bool _savedHaptics;
+    private string? _savedImageName;
 
-    public SettingsPage(SettingsService settings)
+    public SettingsPage(SettingsService settings, ImageService imageService)
     {
         InitializeComponent();
         BackButton.Clicked += ExitToMenu;
@@ -20,6 +22,8 @@ public partial class SettingsPage : ContentPage
         SaveButton.Clicked += OnSavePressed;
 
         _settings = settings;
+        _imageService = imageService;
+
         InitializeOptions();
         InitializeOptionEvents();
         StashCurrentSettings();
@@ -31,6 +35,7 @@ public partial class SettingsPage : ContentPage
         _savedTheme = _settings.CurrentSettings.Theme;
         _savedPaddleColor = _settings.CurrentSettings.PaddleColour;
         _savedHaptics = _settings.CurrentSettings.VibrationEnabled;
+        _savedImageName = _settings.CurrentSettings.PaddleImageFile;
     }
 
     private void InitializeOptionEvents()
@@ -39,6 +44,8 @@ public partial class SettingsPage : ContentPage
         ThemePicker.SelectedIndexChanged += OnThemeChanged;
         PaddleColourPicker.SelectedIndexChanged += OnColourChanged;
         HapticsSwitch.Toggled += OnHapticsChanged;
+        PickImageButton.Clicked += OnPickImagePressed;
+        RemoveImageButton.Clicked += OnRemoveImagePressed;
     }
 
     private void OnDifficultyChanged(object? sender, EventArgs e)
@@ -71,6 +78,31 @@ public partial class SettingsPage : ContentPage
         UnsavedChangesLabel.IsVisible = true;
         _settings.CurrentSettings.VibrationEnabled = e.Value;
     }
+
+
+    private void OnRemoveImagePressed(object? sender, EventArgs e)
+    {
+        UnsavedChangesLabel.IsVisible = true;
+        _settings.CurrentSettings.PaddleImageFile = null;
+        UpdatePreview(_settings.CurrentSettings.PaddleImageFile);
+    }
+
+    private async void OnPickImagePressed(object? sender, EventArgs e)
+    {
+        var filename = await _imageService.PickAndCopyAsync();
+
+        if (filename != null)
+        {
+            _settings.CurrentSettings.PaddleImageFile = filename;
+            UpdatePreview(filename);
+            UnsavedChangesLabel.IsVisible = true;
+        }
+        else if (filename == null && _imageService.LastPickFailed)
+        {
+            ImageStatusLabel.Text =  "Image could not be loaded!";
+        }
+    }
+
 
     private void InitializeOptions()
     {
@@ -106,6 +138,8 @@ public partial class SettingsPage : ContentPage
         PaddleColourPicker.SelectedIndex = (int)_settings.CurrentSettings.PaddleColour;
         HapticsSwitch.IsToggled = _settings.CurrentSettings.VibrationEnabled && HapticFeedback.Default.IsSupported;
 
+        UpdatePreview(_settings.CurrentSettings.PaddleImageFile);
+
         UnsavedChangesLabel.IsVisible = false;
     }
 
@@ -125,23 +159,47 @@ public partial class SettingsPage : ContentPage
         _settings.CurrentSettings.Theme = _savedTheme;
         _settings.CurrentSettings.PaddleColour = _savedPaddleColor;
         _settings.CurrentSettings.VibrationEnabled = _savedHaptics;
+        _settings.CurrentSettings.PaddleImageFile = _savedImageName;
+
         _settings.ApplyTheme();
         SetInputToSaved();
     }
 
+    private void UpdatePreview(string? filename)
+    {
+        if (filename == null)
+        {
+            ImagePreview.Source = null;
+            ImageStatusLabel.Text = "No paddle image! Using paddle colour.";
+        }
+        else
+        {
+            ImagePreview.Source = ImageSource.FromFile(_imageService.GetPath(filename));
+            ImageStatusLabel.Text = "Paddle image loaded!";
+        }
+    }
+
+    private void RemoveImages()
+    {
+        _imageService.DeleteUnusedImages(_savedImageName);
+    }
+
     private async void OnSavePressed(object? sender, EventArgs e)
     {
-        StashCurrentSettings();
         var result = await _settings.SaveAsync();
         if (!result)
             await DisplayAlertAsync("Error!", "Unable to save settings!", "OK");
         else
+        {
             UnsavedChangesLabel.IsVisible = false;
+            StashCurrentSettings();
+        }
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
         Revert();
+        RemoveImages();
     }
 }

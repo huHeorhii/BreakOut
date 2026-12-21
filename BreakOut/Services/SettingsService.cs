@@ -35,9 +35,13 @@ public class SettingsService
         if (!Enum.IsDefined(typeof(RegisteredColors), fSettings.PaddleColour))
             fSettings.PaddleColour = RegisteredColors.Pink;
 
+        if (!ImageService.IsValidImageFile(fSettings.PaddleImageFile))
+            fSettings.PaddleImageFile = null;
+
         CurrentSettings.Difficulty = fSettings.Difficulty;
         CurrentSettings.Theme = fSettings.Theme;
         CurrentSettings.PaddleColour = fSettings.PaddleColour;
+        CurrentSettings.PaddleImageFile = fSettings.PaddleImageFile;
 
         CurrentSettings.VibrationEnabled = fSettings.VibrationEnabled;
 

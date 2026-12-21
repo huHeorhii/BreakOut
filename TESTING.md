@@ -305,3 +305,33 @@ it shows that the haptics have fired. This should also work on a physical device
  
  3. The paddle is 100 units wide, making paddle aiming harder.
 ```
+
+# Image file with FilePicker tests
+
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Saved paddle|Paddle image exists after save and restart|As Expected|
+|2|Revert paddle|Paddle image that was set before changing is now the current paddle image|As Expected|
+|3|Quit after removal|Paddle image is reverted to the image that was there previously|As Expected|
+|4|Cancel FilePicker|Paddle image does not change|As Expected|
+|5|Fake image file|The file rejects and the previous paddle image does not get overwritten|As Expected|
+
+## Android test
+
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Saved paddle|Same as 1|As Expected|
+|2|Revert paddle|Same as 2|As Expected|
+|3|Quit after removal|Same as 3|As Expected|
+|4|Cancel FilePicker|Same as 4|As Expected|
+|5|Fake image file|Same as 5|Fail|
+```
+ The file is treated as a valid png file. The app does not crash and the preview does not show.
+```
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|R5|Fake image file|Same as 5|As Expected|
+
+```
+ The test failed as android handles PlatformImage differently. It causes check stream to never be null, meaning the fake image is treated as valid file. Fixed by checking if the width and height of the image are above 0.
+```

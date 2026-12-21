@@ -20,6 +20,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<StorageService>();
         builder.Services.AddSingleton<ProgressService>();
         builder.Services.AddSingleton<SettingsService>();
+        builder.Services.AddSingleton<ImageService>();
         builder.Services.AddTransient<GamePage>();
         builder.Services.AddTransient<MainMenuPage>();
         builder.Services.AddTransient<LevelSelectPage>();

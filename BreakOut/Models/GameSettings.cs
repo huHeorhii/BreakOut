@@ -6,6 +6,7 @@ public class GameSettings
     public Difficulty Difficulty { get; set; } = Difficulty.Normal;
     public AppTheme Theme { get; set; }
     public RegisteredColors PaddleColour { get; set; }
+    public string? PaddleImageFile { get; set; }
 
     public bool VibrationEnabled { get; set; }
 }

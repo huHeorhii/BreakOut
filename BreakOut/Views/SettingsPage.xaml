@@ -20,8 +20,8 @@
         <Label x:Name="UnsavedChangesLabel"
                Text="You have unsaved changes!"
                IsVisible="False"
-               Grid.Column="0" 
-               InputTransparent="True"/>
+               Grid.Column="0"
+               InputTransparent="True" />
         <ScrollView
             Grid.Row="1"
             Grid.ColumnSpan="2">
@@ -38,6 +38,32 @@
                 <VerticalStackLayout>
                     <Label Text="Paddle Colour" />
                     <Picker x:Name="PaddleColourPicker" />
+                </VerticalStackLayout>
+                <VerticalStackLayout>
+                    <Label Text="Custom Paddle Image" />
+                    <Grid ColumnDefinitions="*, *"
+                          RowDefinitions="Auto, Auto, Auto"
+                          ColumnSpacing="20"
+                          RowSpacing="20">
+                        <Button x:Name="RemoveImageButton"
+                                Text="Remove Image"
+                                Grid.Column="0"
+                                Grid.Row="0" />
+                        <Button x:Name="PickImageButton"
+                                Text="Choose Image"
+                                Grid.Column="1"
+                                Grid.Row="0" />
+                        <Label x:Name="ImageStatusLabel"
+                               Text=""
+                               Grid.Row="1"
+                               Grid.ColumnSpan="2" />
+                        <Image x:Name="ImagePreview"
+                               HeightRequest="25"
+                               WidthRequest="150"
+                               Aspect="Fill"
+                               Grid.Row="2"
+                               Grid.ColumnSpan="2" />
+                    </Grid>
                 </VerticalStackLayout>
                 <Grid ColumnDefinitions="*, *"
                       VerticalOptions="Center"
