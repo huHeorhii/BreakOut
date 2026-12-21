@@ -18,14 +18,23 @@
 #### Case-by-case explanation
 ```
  1.  Not corrupted and HighScore is 0. 
+ 
  2.  Save file is .json and is in a readable format.
+ 
  3.  Save file opens and shows 123 as the high score.
+ 
  4.  Save file opens, marked as corrupt and is renamed into .json.crpt
+ 
  5.  Save file is not opened, as it does not exist. Not corrupted, highscore 0.
+ 
  6.  Was treated as corrupt. Renamed into .json.crpt
+ 
  7.  Same as 6.
+ 
  8.  Treated as the null case defined in code. Not corrupt, highscore 0.
+ 
  9.  Not corrupted, is blank.
+ 
 10.  Not corrupted, highscore is 5; Extra field is present, but ignored.
 ```
 
@@ -39,6 +48,7 @@
 #### Case-by-case explanation
 ```
  1. Check MacCatalyst CBCE 2.
+ 
  2. Check MacCatalyst CBCE 3.
 ```
 
@@ -54,8 +64,11 @@
 #### Case-by-case explanation
 ```
  1. Check MacCatalyst CBCE 1.
+ 
  2. Check MacCatalyst CBCE 2.
+ 
  3. Check MacCatalyst CBCE 3.
+ 
  4. Check MacCatalyst CBCE 4.
 ```
 # ProgressService tests
@@ -72,7 +85,9 @@
 
 ```
  1. The program does not crash/alert. It uses default values set in the service, including HighScore.
+ 
  2. The file that contains "HighScore": 123 properly transfers information, with it displayed on the main screen.
+ 
  3. Garbage file with random characters makes the main page display the error alert, but does not crash the program and sets the default values. When going to game page and back, the alert is not displayed again
 ```
 
@@ -91,10 +106,15 @@
 
 ```
  1. The program does not crash and the file is set to default with the exception of the high score that was set previously.
+ 
  2. Same as 1.
+ 
  3. The levels that were saved in the file are transfered, while the missing ones are new empty ones.
+ 
  4. The levels that were not outside of defined bounds are saved, while the others are unused.
+ 
  5. The null entry does not crash the program and the level is set to the default values.
+ 
  6. The version does not affect the current program much, the values stored in previously defined fields are transfered, while the version is overwritten to 1 (current version of the format as of Dec 18).
 ```
 
@@ -117,11 +137,16 @@
 
 ```
  1. The level is marked as complete in the JSON file, and contains the best score of 300. Other levels are unaffected and High Score is not set.
+ 
  2. The second level is not marked as saved, and its score is not saved to the JSON file. The score obtained from the first level is saved as the High Score (300 in this case).
+ 
  3. Since only the best score for the level is saved, the lower score is not saved. 200 points that were obtained (by losing a life) did not overwrite the 300 previously saved.
  4. Done immediately after 3. High Score remains at 300 and does not get overwritten to 200, as it is lower.
+ 
  5. The game was cleared with the High Score of 1200. It does get saved in the file, and is displayed on the main menu page. BUT: Since the game saves both the level data and the game data at the same time, it makes the game page display an alert.
+ 
  6. The scores displayed in the game page are 0, meaning that the scores saved in the game engine are also all 0.
+ 
  7. The game design is that the game and level progress is not saved if you quit to menu. The file reflects the design choice.
 ```
 
@@ -160,13 +185,21 @@ Tests started with savedata.json deleted. The levels are replaced for easier tes
 |9|Campaign mode progresses|When choosing "Play", the levels progress unlike in level selection|As Expected|
 ```
  1. The game starts with a fresh save, with the first level open, while the rest are locked.
+ 
  2. The option is clickable, providing visual feedback, but does not go through to the level.
+ 
  3. The level is marked as cleared. The level does not progress further and when going back to the level menu, the first level is marked as complete, its best score is displayed in the block and level 2 is unlocked.
+ 
  4. The second level is opened, can be played through, and repeats the same story as the first level. (Win = score is saved and level 3 is unlocked).
+ 
  5. Instead of restarting the level, the engine starts a breakout campaign. This means that the game over state does not check if the current game is campaign or not. TODO: fix this.
+ 
  6. Going into the level, leaving and choosing the level again shows no abnormal behaviour. The level loads and the user can play it.
+ 
  7. The save is marked as corrupt, the program does not crash, the game progress is reset and the game state is identical to the fresh save from the very beginning.
+ 
  8. Empty level data is replaced with new level data when loading the save file. This prevents the program from crashing and lets the game from progressing properly.
+ 
  9. The campaign does not get stuck in the level, and it progresses to the next level as expected.
 ```
 
@@ -195,12 +228,19 @@ Tests started with savedata.json deleted. The levels are replaced for easier tes
 |8|Change then press back on android|Old values in the options|As Expected|
 ```
  1. This is what happens when first opening the game. 
+ 
  2. When pressing save, a settings.json file appears in the directory with saved values in it. When reopening the settings page, options remain the ones that were chosen.
+ 
  3. Theme change is done immediately; when chaning to light theme, the app takes on the default maui light theme, same with dark theme. Changing to system ("Unspecified" in the enum) makes the app take on the same theme as the system (Light for android and dark for maccatalyst for me).
+ 
  4. When the file loads, alerts on the main menu page and restores to defaults set in the settings service. The file is isolated as expected as well.
+ 
  5. The settings service sets the difficulty level to its default as defined. The same thing happens with other enum fields in the game settings object.
+ 
  6. The settings stay the same, even if some settings were changed. They all revert back to their previous value if the user does not save them. NEW: The settings page also shows a label that indicates if any changes were done to the settings. Does not disappear if the change is reverted back, and I do not see the point in doing so.
+ 
  7. The revert button sets the state of the settings before they were modified, as expected. This is not a restore defaults button, also see no point in making one.
+ 
  8. The behaviour is the same as 6; The file does not change and previous values set in the settings are reverted back to.
 ```
 
@@ -214,7 +254,54 @@ Tests started with savedata.json deleted. The levels are replaced for easier tes
 |4|MacCatalyst Fullscreen|Content centered, buttons stay reasonable size|As Expected, but...|
 ```
  1. The buttons are visible and look okay in portrait. 
+ 
  2. The buttons are also visible and look okay in landscape.
+ 
  3. The buttons look just like in android portrait.
+ 
  4. Since the screen is larger, the buttons look a little small in fullscreen. Minor point.
+```
+
+# Setting utilization test
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Easy difficulty|Text is green, starting lives are 5, ball speed is reduced, score obtained is reduced|As Expected|
+|2|Normal difficulty|Text is white, starting lives are 3, ball speed is standard, score obtained is standard|As Expected|
+|3|Hard difficulty|Text is red, starting lives are 1, ball speed is increased, score obtained is increased|As Expected|
+|4|Paddle colour|Paddle changes colour based on the choice saved in the settings|As Expected|
+|5|Haptic activation on brick break|Haptics activate on android when a brick is broken|As Expected|
+|6|Haptic activation on windows|Activation of haptics on windows shouldn't crash the app|TODO|
+```
+ 1. When starting a game, the information text is green, lives are set to 5. When launching the ball, it is slower than one defined by the level. When a ball breaks a brick, the score obtained is halved (equivalent to PointsPerBrick being 50). Since lives that are considered for the score are clamped between 1 and 3, the difference between easy and normal is bigger.
+ 
+ 2. When starting a game, the information text is white, lives are set to 3. When launching the ball, it has the same speed as one defined by the level. When a ball breaks a brick, the score obtained is normal (equivalent to PointsPerBrick being 100 [default]). Live calculation are done the same way as before. 
+ 
+ 3. When starting a game, the information text is red, lives are set to 1. When launching the ball, it is faster than the one defined by the level. When a ball breaks a brick, the score obtained is doubled (equivalent to PointsPerBrick being 200). Since the game starts with only one life, lives considered for calculation are 3, as losing a life would lead to a game over anyway.
+ 
+ 4. The paddle is filled the colour that is defined in the settings. It has a fallback clause that prevents the paddle from taking on a previous fill color.
+ 
+ 5. When a brick breaks, vibration is enabled and the subscribed event is fired, the debug output shows that the event has triggered. When checking emulator logs using 
+     
+     `adb shell dumpsys vibrator_manager`
+     
+it shows that the haptics have fired. This should also work on a physical device.
+
+ 6. Haptics are not available on windows. The safety guard should prevent haptic feedback from firing, as the brick breaking event is not subscribed to. Cannot check if the behaviour is prevented on maccatalyst, as it has haptic feedback available (but not used). TODO: Check on a windows machine.
+```
+## Additional check for paddle width
+```
+ Done separately as was added after tests above were done
+```
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Easy difficulty|Paddle is bigger than default|As Expected|
+|2|Normal difficulty|Paddle is the same as default|As Expected|
+|3|Hard difficulty|Paddle is smaller than default|As Expected|
+
+```
+ 1. The paddle is 200 units wide, making paddle aiming easier.
+ 
+ 2. The paddle is 150 units wide. This is the default size.
+ 
+ 3. The paddle is 100 units wide, making paddle aiming harder.
 ```

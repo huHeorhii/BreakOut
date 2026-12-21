@@ -10,18 +10,20 @@ public partial class GamePage : ContentPage, IQueryAttributable
     private const int TickIntervalMs = 16;
     private const float MaxDtS = 0.1f;
     private IDispatcherTimer _timer = null!;
-    private readonly GameEngine _engine = new();
+    private readonly GameEngine _engine;
     private readonly Stopwatch _stopwatch = new();
     private readonly GameDrawable _drawable;
     private Window? _window;
     private readonly ProgressService _progress;
     public const string QueryKey = "Level";
 
-    public GamePage(ProgressService progress)
+    public GamePage(ProgressService progress, SettingsService settings)
     {
         InitializeComponent();
 
         InitialiseTimer();
+
+        _engine = new(settings.CurrentSettings);
 
         _drawable = new GameDrawable(_engine);
         GameView.Drawable = _drawable;
@@ -33,6 +35,10 @@ public partial class GamePage : ContentPage, IQueryAttributable
 
         _engine.LevelCompleted += OnLevelCompleted;
         _engine.GameEnded += OnGameEnd;
+
+        if (settings.CurrentSettings.VibrationEnabled &&
+            HapticFeedback.Default.IsSupported)
+            _engine.BrickBreak += OnBrickBreak;
     }
 
     protected override void OnAppearing()
@@ -120,6 +126,12 @@ public partial class GamePage : ContentPage, IQueryAttributable
         var result = await _progress.RecordLevelCompleteAsync(_engine.CurrentLevel, _engine.LevelScore);
         if (!result)
             await DisplayAlertAsync("Error!", "Could not save the game!", "OK");
+    }
+
+    private void OnBrickBreak(object? sender, EventArgs e)
+    {
+        HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+        Debug.WriteLine("[BREAK] Brick Break! Haptics should have fired!");
     }
 
     private async void ExitToMenu(object? sender, EventArgs e)
@@ -213,7 +225,7 @@ public partial class GamePage : ContentPage, IQueryAttributable
                 if (_progress.IsUnlocked(levelIndex))
                     _engine.NewGame(levelIndex, campaignMode: false);
                 else
-                   ExitToMenu(new(), new());
+                    ExitToMenu(new(), new());
             }
         }
     }

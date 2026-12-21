@@ -50,7 +50,7 @@ public class GameDrawable : IDrawable
             canvas.DrawCircle(ball.PosX, ball.PosY, ball.Radius);
         }
 
-        canvas.FillColor = Colors.Pink;
+        canvas.FillColor = GetPaddleColor();
         canvas.FillRectangle(_engine.Paddle.Bounds);
         canvas.DrawRectangle(_engine.Paddle.Bounds);
 
@@ -143,7 +143,7 @@ public class GameDrawable : IDrawable
         canvas.RestoreState();
 
         canvas.FontSize = 20;
-        canvas.FontColor = Colors.FloralWhite;
+        canvas.FontColor = DifficultyToTextColor();
         canvas.DrawString($"Score: {_engine.LevelScore}", 0, 0, dirtyRect.Width, 25, HorizontalAlignment.Left,
             VerticalAlignment.Top);
         canvas.DrawString($"Lives: {_engine.Lives}", 0, 25, dirtyRect.Width, 25, HorizontalAlignment.Left,
@@ -169,5 +169,27 @@ public class GameDrawable : IDrawable
         gameP = new PointF(gX, gY);
 
         return true;
+    }
+
+    private Color GetPaddleColor()
+    {
+        switch (_engine.PaddleColour)
+        {
+            case RegisteredColors.Coral: return Colors.Coral;
+            case RegisteredColors.CornflowerBlue: return Colors.CornflowerBlue;
+            case RegisteredColors.DarkKhaki: return Colors.DarkKhaki;
+            case RegisteredColors.Maroon: return Colors.Maroon;
+            default: return Colors.Pink;
+        }
+    }
+
+    private Color DifficultyToTextColor()
+    {
+        switch (_engine.GameDifficulty)
+        {
+            case Difficulty.Easy: return Colors.MediumSeaGreen;
+            case Difficulty.Hard: return Colors.Red;
+            default: return Colors.FloralWhite;
+        }
     }
 }

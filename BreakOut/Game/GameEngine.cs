@@ -22,9 +22,9 @@ public class GameEngine
     public const float SideMargin = 0;
     public const float TopOffset = 10;
     public const float MaxStep = 5;
-    public const int PointsPerBrick = 100;
+    public int PointsPerBrick { get; private set; } = 100;
 
-    public const int StartingLives = 3;
+    private int StartingLives { get; set; } = 3;
 
     public List<Ball> Balls { get; } = new();
     public Paddle Paddle { get; } = new(GameWidth / 2, GameHeight - 100);
@@ -42,8 +42,12 @@ public class GameEngine
     public string CurrentLevelName => LevelFactory.GetLevel(CurrentLevel).Name;
     public string NextLevelName => LevelFactory.GetLevel(CurrentLevel + 1).Name;
     public float SpeedMultiplier { get; private set; }
+    private float StartingSpeedMultiplier { get; set; }
 
     public bool IsCampaign { get; private set; }
+
+    public Difficulty GameDifficulty { get; }
+    public RegisteredColors PaddleColour { get; }
 
     public GameState State
     {
@@ -60,13 +64,46 @@ public class GameEngine
         }
     }
 
-    public GameEngine()
+    public GameEngine(GameSettings settings)
     {
+        GameDifficulty = settings.Difficulty;
+        PaddleColour = settings.PaddleColour;
+
+        SetDifficultyConditions();
+
         NewGame();
+    }
+
+    private void SetDifficultyConditions()
+    {
+        switch (GameDifficulty)
+        {
+            case Difficulty.Easy:
+                StartingLives = 5;
+                PointsPerBrick = 50;
+                StartingSpeedMultiplier = 0.7f;
+                Paddle.Width = 200;
+                break;
+
+            case Difficulty.Hard:
+                StartingLives = 1;
+                PointsPerBrick = 200;
+                StartingSpeedMultiplier = 1.7f;
+                Paddle.Width = 100;
+                break;
+
+            default:
+                StartingLives = 3;
+                PointsPerBrick = 100;
+                StartingSpeedMultiplier = 1f;
+                Paddle.Width = Paddle.DefaultWidth;
+                break;
+        }
     }
 
     public event EventHandler? LevelCompleted;
     public event EventHandler? GameEnded;
+    public event EventHandler? BrickBreak;
 
     public void Update(float dt)
     {
@@ -201,12 +238,23 @@ public class GameEngine
 
                 if (brick.HitsRemaining == 0)
                 {
-                    Score += PointsPerBrick * brick.InitialHits * Lives;
+                    Score += CalculateScore(brick.InitialHits);
+                    BrickBreak?.Invoke(this, EventArgs.Empty);
                 }
 
                 break;
             }
         }
+    }
+
+    private int CalculateScore(int initialHits)
+    {
+        var consideredLives = GameDifficulty == Difficulty.Hard
+            ? 3
+            : Math.Clamp(Lives, 1, 3);
+
+        int endScore = PointsPerBrick * initialHits * consideredLives;
+        return endScore;
     }
 
     public void SpawnBalls(int n)
@@ -243,7 +291,6 @@ public class GameEngine
     public void CreateBricks(LevelDefinition level)
     {
         var brickWidth = (GameWidth - 2 * SideMargin - (Columns - 1) * BrickGap) / Columns;
-        SpeedMultiplier = level.SpeedMultiplier;
 
         for (int i = 0; i < MaxRows; i++)
         {
@@ -290,13 +337,17 @@ public class GameEngine
 
     public void StartLevel()
     {
+        var level = LevelFactory.GetLevel(CurrentLevel);
         _initialScore = Score;
+        
 
         Balls.Clear();
         Balls.Add(new Ball(Paddle.PosX, Paddle.Bounds.Top - Ball.DefaultRadius));
 
         Bricks.Clear();
-        CreateBricks(LevelFactory.GetLevel(CurrentLevel));
+        CreateBricks(level);
+
+        SpeedMultiplier = StartingSpeedMultiplier * level.SpeedMultiplier;
 
         Paddle.PosX = GameWidth / 2;
 
@@ -323,6 +374,7 @@ public class GameEngine
                     NewGame(CurrentLevel, campaignMode: false);
                     break;
                 }
+
                 NewGame();
                 break;
             case GameState.LevelComplete:
@@ -335,6 +387,7 @@ public class GameEngine
                 {
                     NewGame(CurrentLevel, campaignMode: false);
                 }
+
                 break;
         }
     }
