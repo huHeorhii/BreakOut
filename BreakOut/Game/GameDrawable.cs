@@ -133,6 +133,9 @@ public class GameDrawable : IDrawable
             case GameState.Win:
                 canvas.FillColor = Colors.SeaGreen;
                 canvas.FillRectangle(msgBox);
+                if (!_engine.LifeLost)
+                    canvas.DrawString("Flawless clear!", msgBox.X, msgBox.Y - 30, msgBox.Width, msgBox.Height,
+                        HorizontalAlignment.Center, VerticalAlignment.Center);
                 canvas.DrawString("you won! :D", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
                 canvas.FontSize = 20;
@@ -151,6 +154,9 @@ public class GameDrawable : IDrawable
             case GameState.LevelComplete:
                 canvas.FillColor = Colors.DarkGoldenrod;
                 canvas.FillRectangle(msgBox);
+                if (!_engine.LifeLost)
+                    canvas.DrawString("Flawless clear!", msgBox.X, msgBox.Y - 30, msgBox.Width, msgBox.Height,
+                        HorizontalAlignment.Center, VerticalAlignment.Center);
                 canvas.DrawString($"you finished the {_engine.CurrentLevelName}‽ S:()", msgBox.X, msgBox.Y,
                     msgBox.Width, msgBox.Height,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
@@ -180,9 +186,37 @@ public class GameDrawable : IDrawable
         canvas.DrawString($"Total Score: {_engine.Score}", 0, 25, dirtyRect.Width, 25, HorizontalAlignment.Right,
             VerticalAlignment.Top);
 
+        canvas.FontColor = Colors.FloralWhite;
+
+        if (_engine.CurrentPowerUp != PowerUpType.None)
+            canvas.DrawString($"{PowerUpTypeToString()}!", 0, dirtyRect.Height - 100, dirtyRect.Width, 25,
+                HorizontalAlignment.Left,
+                VerticalAlignment.Bottom);
+
+
+        if (_engine.PowerUpTimeLeft <= 0)
+            canvas.DrawString($"Power Up Duration: 0", 0, dirtyRect.Height - 75, dirtyRect.Width, 25,
+                HorizontalAlignment.Left,
+                VerticalAlignment.Bottom);
+        else
+            canvas.DrawString($"Power Up Duration: {_engine.PowerUpTimeLeft:F1}", 0, dirtyRect.Height - 75,
+                dirtyRect.Width, 25,
+                HorizontalAlignment.Left,
+                VerticalAlignment.Bottom);
+
+        if (_engine.PowerUpCooldownLeft <= 0)
+            canvas.DrawString($"Ready!", 0, dirtyRect.Height - 50, dirtyRect.Width, 25,
+                HorizontalAlignment.Left,
+                VerticalAlignment.Bottom);
+        else
+            canvas.DrawString($"Power Up Cooldown: {_engine.PowerUpCooldownLeft:F1}", 0, dirtyRect.Height - 50,
+                dirtyRect.Width, 25,
+                HorizontalAlignment.Left,
+                VerticalAlignment.Bottom);
+
+
         if (FpsLogger.Enabled)
         {
-            canvas.FontColor = Colors.FloralWhite;
             canvas.DrawString($"Draw FPS: {_logger.GetFPS():F0}", 0, dirtyRect.Height - 25, dirtyRect.Width, 25,
                 HorizontalAlignment.Left,
                 VerticalAlignment.Bottom);
@@ -224,6 +258,17 @@ public class GameDrawable : IDrawable
             case Difficulty.Easy: return Colors.MediumSeaGreen;
             case Difficulty.Hard: return Colors.Red;
             default: return Colors.FloralWhite;
+        }
+    }
+
+    private string PowerUpTypeToString()
+    {
+        switch (_engine.CurrentPowerUp)
+        {
+            case PowerUpType.MultiBall: return "Multi-Ball!";
+            case PowerUpType.WidePaddle: return "Wide Paddle!";
+            case PowerUpType.SlowMotion: return "Slow Motion!";
+            default: return "";
         }
     }
 }

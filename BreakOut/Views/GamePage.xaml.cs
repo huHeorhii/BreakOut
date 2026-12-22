@@ -213,6 +213,20 @@ public partial class GamePage : ContentPage, IQueryAttributable
         GameView.DragInteraction += OnPointerMove;
         GameView.MoveHoverInteraction += OnPointerMove;
         GameView.EndInteraction += OnPointerTap;
+        GameView.SizeChanged += OnResolutionChange;
+    }
+
+    private void OnResolutionChange(object? sender, EventArgs e)
+    {
+        switch (_engine.State)
+        {
+            case GameState.Playing:
+                _engine.ForcePause();
+                break;
+
+            default:
+                break;
+        }
     }
 
     private void InitialiseButtons()

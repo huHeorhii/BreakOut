@@ -49,6 +49,22 @@ public class GameEngine
     public Difficulty GameDifficulty { get; }
     public RegisteredColors PaddleColour { get; }
 
+    public bool LifeLost { get; private set; }
+    private const int FlawlessBonus = 10000;
+
+    private const float PowerUpChance = 0.7f;
+    private const float PowerUpDuration = 8f;
+    private const float PowerUpCooldown = 15f;
+
+    public float PowerUpTimeLeft { get; private set; }
+    public float PowerUpCooldownLeft { get; private set; }
+
+    private float _paddleBaseWidth;
+    private float _slowFactor = 1f;
+    private bool _triggerSpawn = false;
+    
+    public PowerUpType CurrentPowerUp { get; private set; }
+
     public GameState State
     {
         get;
@@ -99,6 +115,8 @@ public class GameEngine
                 Paddle.Width = Paddle.DefaultWidth;
                 break;
         }
+
+        _paddleBaseWidth = Paddle.Width;
     }
 
     public event EventHandler? LevelCompleted;
@@ -114,18 +132,30 @@ public class GameEngine
                 Balls[0].PosY = Paddle.Bounds.Top - Balls[0].Radius;
                 break;
             case GameState.Playing:
+                PowerUpCooldownLeft -= dt;
+                PowerUpTimeLeft -= dt;
+                if (PowerUpTimeLeft <= 0 &&
+                    CurrentPowerUp != PowerUpType.None)
+                    RevertPowerup();
                 foreach (var ball in Balls)
                 {
                     var steps = (int)MathF.Ceiling(Math.Max(1, ball.Speed * dt / MaxStep));
                     var stepDt = dt / steps;
 
+
                     for (int i = 0; i < steps; i++)
                     {
-                        ball.Move(stepDt);
+                        ball.Move(stepDt * _slowFactor);
                         WallBounce(ball);
                         PaddleBounce(ball);
                         BrickBounce(ball);
                     }
+                }
+
+                if (_triggerSpawn)
+                {
+                    SpawnBalls(3);
+                    _triggerSpawn = false;
                 }
 
                 for (int i = Balls.Count - 1; i >= 0; i--)
@@ -143,11 +173,13 @@ public class GameEngine
                         !IsCampaign)
                     {
                         State = GameState.LevelComplete;
+                        Score = LifeLost ? Score : Score + FlawlessBonus;
                         LevelCompleted?.Invoke(this, EventArgs.Empty);
                     }
                     else
                     {
                         State = GameState.Win;
+                        Score = LifeLost ? Score : Score + FlawlessBonus;
                         LevelCompleted?.Invoke(this, EventArgs.Empty);
                         GameEnded?.Invoke(this, EventArgs.Empty);
                     }
@@ -158,6 +190,7 @@ public class GameEngine
                 if (Balls.Count == 0)
                 {
                     Lives--;
+                    LifeLost = true;
                     if (Lives != 0)
                     {
                         State = GameState.Serving;
@@ -239,6 +272,7 @@ public class GameEngine
                 if (brick.HitsRemaining == 0)
                 {
                     Score += CalculateScore(brick.InitialHits);
+                    Trigger();
                     BrickBreak?.Invoke(this, EventArgs.Empty);
                 }
 
@@ -261,16 +295,12 @@ public class GameEngine
     {
         for (int i = 0; i < n; i++)
         {
-            Ball ball = new(
-                Random.Shared.NextSingle() * GameWidth,
-                Random.Shared.NextSingle() * GameHeight
-            );
+            var ball = new Ball(Paddle.PosX, Paddle.Bounds.Top - Ball.DefaultRadius);
 
-            float dirX = Random.Shared.Next(-5, 5) >= 0 ? 1 : -1;
-            float dirY = Random.Shared.Next(-5, 5) >= 0 ? 1 : -1;
+            float dirX = Random.Shared.Next(2) == 0 ? 1 : -1;
+            ball.VelX = Ball.DefaultXVel * dirX * SpeedMultiplier;
+            ball.VelY = Ball.DefaultYVel * SpeedMultiplier;
 
-            ball.VelX = (Random.Shared.NextSingle() + 1) * 100 * dirX;
-            ball.VelY = (Random.Shared.NextSingle() + 1) * 100 * dirY;
             Balls.Add(ball);
         }
     }
@@ -339,7 +369,12 @@ public class GameEngine
     {
         var level = LevelFactory.GetLevel(CurrentLevel);
         _initialScore = Score;
-        
+
+        RevertPowerup();
+        PowerUpCooldownLeft = 0;
+        PowerUpTimeLeft = 0;
+
+        LifeLost = false;
 
         Balls.Clear();
         Balls.Add(new Ball(Paddle.PosX, Paddle.Bounds.Top - Ball.DefaultRadius));
@@ -420,5 +455,48 @@ public class GameEngine
                 State = GameState.Paused;
                 break;
         }
+    }
+
+    private void Trigger()
+    {
+        if (
+            PowerUpCooldownLeft <= 0 &&
+            PowerUpTimeLeft <= 0 &&
+            Random.Shared.NextDouble() < PowerUpChance)
+        {
+            switch (Random.Shared.Next(0, 3))
+            {
+                case 0:
+                    _triggerSpawn = true;
+                    PowerUpTimeLeft = PowerUpDuration;
+                    PowerUpCooldownLeft = PowerUpCooldown;
+                    CurrentPowerUp = PowerUpType.MultiBall;
+                    break;
+
+                case 1:
+                    Paddle.Width = _paddleBaseWidth * 1.5f;
+                    MovePaddleTo(Paddle.PosX);
+                    PowerUpTimeLeft = PowerUpDuration;
+                    PowerUpCooldownLeft = PowerUpCooldown;
+                    CurrentPowerUp = PowerUpType.WidePaddle;
+                    break;
+
+                case 2:
+                    _slowFactor = 0.7f;
+                    PowerUpTimeLeft = PowerUpDuration;
+                    PowerUpCooldownLeft = PowerUpCooldown;
+                    CurrentPowerUp = PowerUpType.SlowMotion;
+                    break;
+            }
+        }
+    }
+
+    private void RevertPowerup()
+    {
+        Paddle.Width = _paddleBaseWidth;
+        MovePaddleTo(Paddle.PosX);
+        _slowFactor = 1f;
+
+        CurrentPowerUp = PowerUpType.None;
     }
 }
