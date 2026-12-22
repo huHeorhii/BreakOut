@@ -18,6 +18,7 @@ public partial class GamePage : ContentPage, IQueryAttributable
     private readonly SettingsService _settings;
     public const string QueryKey = "Level";
     private bool _notifyImageFail = false;
+    private FpsLogger _logger = new();
 
     public GamePage(ProgressService progress, SettingsService settings, ImageService imageService)
     {
@@ -230,6 +231,8 @@ public partial class GamePage : ContentPage, IQueryAttributable
         _stopwatch.Restart();
 
         _engine.Update(dt);
+        if (FpsLogger.Enabled)
+            Debug.WriteLine($"[FPS] FPS: {_logger.GetFPS():F0}");
 
         GameView.Invalidate();
         UpdateButtons();

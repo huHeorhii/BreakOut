@@ -12,6 +12,7 @@ public class GameDrawable : IDrawable
     private float _tY;
     private float _scale;
     private IImage? _paddleImage;
+    private FpsLogger _logger = new();
 
     public GameDrawable(GameEngine engine, IImage? paddleImage)
     {
@@ -178,6 +179,14 @@ public class GameDrawable : IDrawable
             VerticalAlignment.Top);
         canvas.DrawString($"Total Score: {_engine.Score}", 0, 25, dirtyRect.Width, 25, HorizontalAlignment.Right,
             VerticalAlignment.Top);
+
+        if (FpsLogger.Enabled)
+        {
+            canvas.FontColor = Colors.FloralWhite;
+            canvas.DrawString($"Draw FPS: {_logger.GetFPS():F0}", 0, dirtyRect.Height - 25, dirtyRect.Width, 25,
+                HorizontalAlignment.Left,
+                VerticalAlignment.Bottom);
+        }
     }
 
     public bool TryScreenToGame(PointF screenP, out PointF gameP)
