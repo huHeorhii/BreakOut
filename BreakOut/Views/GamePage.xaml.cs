@@ -7,7 +7,11 @@ namespace BreakOut.Views;
 
 public partial class GamePage : ContentPage, IQueryAttributable
 {
+#if WINDOWS
+    private const int TickIntervalMs = 8;
+#else
     private const int TickIntervalMs = 16;
+#endif
     private const float MaxDtS = 0.1f;
     private IDispatcherTimer _timer = null!;
     private readonly GameEngine _engine;
