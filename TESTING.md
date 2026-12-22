@@ -56,10 +56,10 @@
 
 |#|Case|Expected|Result|
 |:-:|:-:|:-:|:-:|
-|1|Blank File Directory|Same behaviour as on MacCatalyst|TODO|
-|2|File Saving|Same behaviour as on MacCatalyst|TODO|
-|3|File Reading|Same behaviour as on MacCatalyst|TODO|
-|4|Corrupt File Processing|Same behaviour as on MacCatalyst|TODO|
+|1|Blank File Directory|Same behaviour as on MacCatalyst|As Expected|
+|2|File Saving|Same behaviour as on MacCatalyst|As Expected|
+|3|File Reading|Same behaviour as on MacCatalyst|As Expected|
+|4|Corrupt File Processing|Same behaviour as on MacCatalyst|As Expected|
 
 #### Case-by-case explanation
 ```
@@ -164,9 +164,7 @@
 
 |#|Case|Expected|Result|
 |:-:|:-:|:-:|:-:|
-|1|Clear all 3 levels|Same behaviour as 5R in MacCatalyst/Android|TODO|
-```
-```
+|1|Clear all 3 levels|Same behaviour as 5R in MacCatalyst/Android|As Expected|
 
 # Level select and progress tracking
 ```
@@ -358,4 +356,49 @@ it shows that the haptics have fired. This should also work on a physical device
 |R5|Replace the file with broken png|Same as 5|As Expected|
 ```
  The fail was only notified in the game page, which, upon restart would also alert again, if the paddle image was not removed/replaced. The fix now also displays in the settings page if it was not successful and in the game page it triggers a save, to have the image not be marked as existing/valid
+```
+
+# What's left
+```
+ This is a section that covers miscellaneous things that were done. 
+```
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Compilation|Windows and Android versions compile, don't crash and work stably. One platform's gimmick does not prevent another platform's version from compiling.|As Expected|
+|2|Resize|The game pauses if it is needed|As Expected|
+
+# Brief Info Section
+
+## Power-ups
+```
+ Mix between an "ability" and "dropped power-up". When breaking a brick, there is a 70% chance to get a power-up. Obtain a power-up for some time and enter a cooldown period. The player can get another power-up after the cooldown.
+```
+
+|#|Name|What It Does|When It Ends|
+|:-:|:-:|:-:|:-:|
+|1|Multi-Ball|Adds 3 balls launched from the paddle|The balls stay, the duration is set purely for the player to see that they got Multi-Ball as a power-up|
+|2|Wide Paddle|Widens the paddle by half of its width (aka 100, 75 and 50 based on difficulty)|The paddle returns back to its base size|
+|3|Slow Motion|Slows down the speed of all balls in the field to 70% of their speed|The balls restore their speed back to normal|
+
+## Flawless Clear
+```
+ When a player clears a level without losing any lives, the player gets an extra 10.000 points added to their score. Full campaign can earn it trice.
+```
+
+## FPS Tracker
+
+```
+ GamePage.xaml.cs and GameDrawable.cs contain a FpsLogger object, that helps in tracking the fps while managing game logic and fps while rendering the game view. The static value Enabled is set to false, meaning it does not do any logging. To see logging done during the game, set it to enabled in the FpsLogger file itself.
+ 
+ The output of both loggers:
+             GamePage.xaml.cs = Debug output of the program.
+             
+             GameDrawable.cs  = Rendered to the screen in the bottom-left corner
+```
+
+## Known Limitations
+```
+ When reducing the screen size, best seen in width, to some value less than 400 units, the pause and main menu buttons overlap greatly with the game field. 
+ 
+ Due to how physics were implemented, the ball can do something called "Grazing". It is when a ball barely hits a brick, reduces its durability, but does not change its velocity direction. Although a bug, I do not see how it could be game-breaking and experience-ruining, so I decided to not overthink it.
 ```

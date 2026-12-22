@@ -8,7 +8,7 @@ public static class LevelFactory
     [
         new LevelDefinition
         {
-            Name = "Level 1", SpeedMultiplier = 1.5f, Layout =
+            Name = "Love is in the air", SpeedMultiplier = 1.5f, Layout =
             [
                 ".111..111.",
                 "1222112221",
@@ -24,7 +24,7 @@ public static class LevelFactory
         },
         new LevelDefinition
         {
-            Name = "Level 2", SpeedMultiplier = 1.8f, Layout =
+            Name = "Nostalgia", SpeedMultiplier = 1.8f, Layout =
             [
                 "5555555555",
                 "4444444444",
@@ -35,7 +35,7 @@ public static class LevelFactory
         },
         new LevelDefinition
         {
-            Name = "Level 3", SpeedMultiplier = 1.8f, Layout =
+            Name = "Think inside the box", SpeedMultiplier = 1.8f, Layout =
             [
                 "----------",
                 "-55555555-",

@@ -4,7 +4,7 @@ namespace BreakOut.Game;
 
 public class FpsLogger
 {
-    public static bool Enabled { get; } = true;
+    public static bool Enabled { get; } = false;
     private readonly Stopwatch _fpsWatch = Stopwatch.StartNew();
     private int _frameCount;
     private float _framesPerSecond;

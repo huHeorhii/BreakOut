@@ -136,7 +136,7 @@ public class GameDrawable : IDrawable
                 if (!_engine.LifeLost)
                     canvas.DrawString("Flawless clear!", msgBox.X, msgBox.Y - 30, msgBox.Width, msgBox.Height,
                         HorizontalAlignment.Center, VerticalAlignment.Center);
-                canvas.DrawString("you won! :D", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
+                canvas.DrawString("You Won!", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
                 canvas.FontSize = 20;
                 canvas.DrawString("Tap to restart!", msgBox.X, msgBox.Y + 30, msgBox.Width, msgBox.Height,
@@ -147,7 +147,7 @@ public class GameDrawable : IDrawable
             case GameState.Paused:
                 canvas.FillColor = Colors.DarkSlateGrey.WithAlpha(0.5f);
                 canvas.FillRectangle(msgBox);
-                canvas.DrawString("you paused? :/", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
+                canvas.DrawString("Paused", msgBox.X, msgBox.Y, msgBox.Width, msgBox.Height,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
                 break;
 
@@ -157,16 +157,16 @@ public class GameDrawable : IDrawable
                 if (!_engine.LifeLost)
                     canvas.DrawString("Flawless clear!", msgBox.X, msgBox.Y - 30, msgBox.Width, msgBox.Height,
                         HorizontalAlignment.Center, VerticalAlignment.Center);
-                canvas.DrawString($"you finished the {_engine.CurrentLevelName}‽ S:()", msgBox.X, msgBox.Y,
+                canvas.DrawString($"You finished \"{_engine.CurrentLevelName}\"!", msgBox.X, msgBox.Y,
                     msgBox.Width, msgBox.Height,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
                 canvas.FontSize = 20;
                 if (_engine.IsCampaign)
-                    canvas.DrawString($"Tap to go to \"{_engine.NextLevelName}\"!", msgBox.X, msgBox.Y + 30,
+                    canvas.DrawString($"Tap to go to \"{_engine.NextLevelName}\"!", msgBox.X, msgBox.Y + 35,
                         msgBox.Width, msgBox.Height,
                         HorizontalAlignment.Center, VerticalAlignment.Center);
                 else
-                    canvas.DrawString($"Tap to restart!", msgBox.X, msgBox.Y + 30,
+                    canvas.DrawString($"Tap to restart!", msgBox.X, msgBox.Y + 35,
                         msgBox.Width, msgBox.Height,
                         HorizontalAlignment.Center, VerticalAlignment.Center);
                 break;
