@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using IImage = Microsoft.Maui.Graphics.IImage;
+
 namespace BreakOut.Game;
 
 using BreakOut.Models;
@@ -8,10 +11,12 @@ public class GameDrawable : IDrawable
     private float _tX;
     private float _tY;
     private float _scale;
+    private IImage? _paddleImage;
 
-    public GameDrawable(GameEngine engine)
+    public GameDrawable(GameEngine engine, IImage? paddleImage)
     {
         _engine = engine;
+        _paddleImage = paddleImage;
     }
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
@@ -50,8 +55,28 @@ public class GameDrawable : IDrawable
             canvas.DrawCircle(ball.PosX, ball.PosY, ball.Radius);
         }
 
-        canvas.FillColor = GetPaddleColor();
-        canvas.FillRectangle(_engine.Paddle.Bounds);
+        if (_paddleImage != null)
+        {
+            try
+            {
+                canvas.DrawImage(_paddleImage,
+                    _engine.Paddle.Bounds.X,
+                    _engine.Paddle.Bounds.Y,
+                    _engine.Paddle.Bounds.Width,
+                    _engine.Paddle.Bounds.Height);
+            }
+            catch (Exception e)
+            {
+                _paddleImage = null;
+                Debug.WriteLine($"[{e.GetType().Name.ToUpper()}-EXCEPTION]: Could not draw paddle image! {e.Message}");
+            }
+        }
+        else
+        {
+            canvas.FillColor = GetPaddleColor();
+            canvas.FillRectangle(_engine.Paddle.Bounds);
+        }
+
         canvas.DrawRectangle(_engine.Paddle.Bounds);
 
         for (var i = 0; i < bricks.Count; i++)

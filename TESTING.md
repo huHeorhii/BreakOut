@@ -335,3 +335,27 @@ it shows that the haptics have fired. This should also work on a physical device
 ```
  The test failed as android handles PlatformImage differently. It causes check stream to never be null, meaning the fake image is treated as valid file. Fixed by checking if the width and height of the image are above 0.
 ```
+
+# Custom paddle rendering tests
+
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|1|Image is set|Each difficulty has the paddle stretched to the width of the paddle|As Expected|
+|2|Image is not set|Defaults to paddle colour|As Expected|
+|3|Restart with image set|Paddle still has the image|As Expected|
+|4|Delete the used paddle image in AppData|One alert to the user and fallback to saved colour|As Expected, but...|
+|5|Replace the file with broken png|Same as 4, considered invalid file|As Expected, but...|
+|6|Start a second game|After the initial failed attempt, no more alert with fallback to colour|As Expected|
+```
+ 4. The image does alert when launching the game, but in settings, it is treated as successful and "Paddle image loaded" message is shown. As soon as the alert shows up, opening the settings shows a "No paddle image loaded, defaulting to colour" messaged then.
+ 5. Same issue as 4
+```
+
+## Redo of tests
+|#|Case|Expected|Result|
+|:-:|:-:|:-:|:-:|
+|R4|Delete the used paddle image in AppData|Same as 4|As Expected|
+|R5|Replace the file with broken png|Same as 5|As Expected|
+```
+ The fail was only notified in the game page, which, upon restart would also alert again, if the paddle image was not removed/replaced. The fix now also displays in the settings page if it was not successful and in the game page it triggers a save, to have the image not be marked as existing/valid
+```

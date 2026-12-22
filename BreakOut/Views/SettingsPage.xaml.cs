@@ -167,7 +167,7 @@ public partial class SettingsPage : ContentPage
 
     private void UpdatePreview(string? filename)
     {
-        if (filename == null)
+        if (filename == null || _imageService.GetPaddleImage(filename) == null)
         {
             ImagePreview.Source = null;
             ImageStatusLabel.Text = "No paddle image! Using paddle colour.";

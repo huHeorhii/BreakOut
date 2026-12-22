@@ -15,17 +15,29 @@ public partial class GamePage : ContentPage, IQueryAttributable
     private readonly GameDrawable _drawable;
     private Window? _window;
     private readonly ProgressService _progress;
+    private readonly SettingsService _settings;
     public const string QueryKey = "Level";
+    private bool _notifyImageFail = false;
 
-    public GamePage(ProgressService progress, SettingsService settings)
+    public GamePage(ProgressService progress, SettingsService settings, ImageService imageService)
     {
         InitializeComponent();
 
         InitialiseTimer();
 
-        _engine = new(settings.CurrentSettings);
+        _settings = settings;
+        _engine = new(_settings.CurrentSettings);
 
-        _drawable = new GameDrawable(_engine);
+        var imageFileName = _settings.CurrentSettings.PaddleImageFile;
+        var image = imageService.GetPaddleImage(imageFileName);
+        if (image == null && !string.IsNullOrWhiteSpace(imageFileName))
+        {
+            _notifyImageFail = true;
+            _settings.CurrentSettings.PaddleImageFile = null;
+            imageService.DeleteUnusedImages(null);
+        }
+
+        _drawable = new GameDrawable(_engine, image);
         GameView.Drawable = _drawable;
         InitialiseGameView();
 
@@ -41,11 +53,18 @@ public partial class GamePage : ContentPage, IQueryAttributable
             _engine.BrickBreak += OnBrickBreak;
     }
 
-    protected override void OnAppearing()
+    protected async override void OnAppearing()
     {
         _window = Shell.Current.Window;
         Debug.WriteLine($"[WINDOW] _window is null: {_window == null}");
         base.OnAppearing();
+
+        if (_notifyImageFail)
+        {
+            _notifyImageFail = false;
+            await _settings.SaveAsync();
+            await DisplayAlertAsync("Error!", "Could not get custom paddle image! Using a predefined colour!", "OK");
+        }
 
         _stopwatch.Restart();
         _timer.Start();
